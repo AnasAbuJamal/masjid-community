@@ -30,6 +30,11 @@
         }
       ]
     ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/icons/icon-192.png"
+    },
     "experiments": {
       "typedRoutes": false
     }

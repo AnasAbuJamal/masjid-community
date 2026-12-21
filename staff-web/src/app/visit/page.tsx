@@ -190,6 +190,7 @@ export default async function VisitPage({ searchParams }: PageProps) {
           <a href="#prayers">{t("prayers")}</a>
           <a href="#updates">{t("updates")}</a>
           <a href="#gatherings">{t("gatherings")}</a>
+          <a href={href("/download")}>{lang==="ar"?"تطبيق الجوال":"Mobile app"}</a>
           <a className="visit-staff-link" href="/">{t("staffSignIn")}</a>
           <span className="visit-language" aria-label={t("languageNav")}>
            <a href={changeLanguage("en")} lang="en" dir="ltr"

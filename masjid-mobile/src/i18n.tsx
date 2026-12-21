@@ -2,7 +2,7 @@ import {givingWords} from "./i18n-giving";
 import {accountWords} from "./i18n-account";
 import {schoolWords} from "./i18n-school";
 import React,{createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
-import * as SecureStore from "expo-secure-store";
+import {preferencesStore as SecureStore} from "./storage";
 export type Language="en"|"ar";
 const storageKey="masjid.community.language";
 const words={

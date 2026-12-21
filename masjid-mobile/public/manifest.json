@@ -1,0 +1,27 @@
+{
+  "name": "SILA · Masjid Community",
+  "short_name": "SILA",
+  "description": "Published prayer times, official notices, gatherings, and member services from your mosque.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7FBFF",
+  "theme_color": "#236FB8",
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

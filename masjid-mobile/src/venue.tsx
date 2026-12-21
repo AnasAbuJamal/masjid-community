@@ -1,5 +1,5 @@
 import React,{createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
-import * as SecureStore from "expo-secure-store";
+import {preferencesStore as SecureStore} from "./storage";
 import {useResource} from "./useResource";
 import {useSession} from "./session";
 

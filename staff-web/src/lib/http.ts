@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { isAllowedCrossOrigin } from "./cors";
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
@@ -29,11 +30,15 @@ export function assertSameOrigin(req: NextRequest) {
   // session authenticated by cookie MUST supply it on every protected write.
   // SameSite=strict alone is not a substitute for checking browser origins.
   const bearer = req.headers.get("authorization")?.startsWith("Bearer ");
-  if (origin === null && req.cookies.has("masjid_session") && !bearer)
+  const cookieAuth = req.cookies.has("masjid_session") && !bearer;
+  if (origin === null && cookieAuth)
     throw new HttpError(403, "ORIGIN", "Origin required for browser session writes.");
   const authority = req.headers.get("host");
-  if (origin !== null && (!authority || origin !== req.nextUrl.protocol + "//" + authority))
-    throw new HttpError(403, "ORIGIN", "Origin not allowed.");
+  if (origin !== null) {
+    const sameOrigin = !!authority && origin === req.nextUrl.protocol + "//" + authority;
+    if (!sameOrigin && (cookieAuth || !isAllowedCrossOrigin(origin)))
+      throw new HttpError(403, "ORIGIN", "Origin not allowed.");
+  }
 }
 export async function jsonBody(req: NextRequest) {
   const limit = 65536;
