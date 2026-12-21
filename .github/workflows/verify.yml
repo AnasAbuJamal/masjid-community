@@ -76,21 +76,12 @@ jobs:
           test "${GITHUB_ACTIONS:-}" = true
           test "$DATABASE_URL" = "postgresql://masjid_ci:ci_only_password@127.0.0.1:5432/masjid_ci"
           test "$SILA_RESTORE_DATABASE_URL" = "postgresql://masjid_ci:ci_only_password@127.0.0.1:5432/masjid_ci_restore"
-          if ! command -v pg_dump >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client >/dev/null
-          fi
-          if [ "$(pg_dump --version | grep -oE '[0-9]+' | head -n 1)" -ne 16 ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client-16 >/dev/null
-            export PATH="/usr/lib/postgresql/16/bin:$PATH"
-          fi
-          export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=masjid_ci PGPASSWORD=ci_only_password
+          PG16=(docker run --rm -i --network host -e PGHOST=127.0.0.1 -e PGPORT=5432 -e PGUSER=masjid_ci -e PGPASSWORD=ci_only_password postgres:16-alpine)
           ARCHIVE="$(mktemp /tmp/sila-ci-restore-XXXXXXXX.dump)"
-          trap 'rm -f "$ARCHIVE"; dropdb --if-exists masjid_ci_restore >/dev/null 2>&1 || true' EXIT
-          pg_dump --format=custom --no-owner --no-acl --file="$ARCHIVE" masjid_ci
-          createdb masjid_ci_restore
-          pg_restore --single-transaction --exit-on-error --no-owner --no-acl --dbname=masjid_ci_restore "$ARCHIVE"
+          trap 'rm -f "$ARCHIVE"; "${PG16[@]}" dropdb --if-exists masjid_ci_restore >/dev/null 2>&1 || true' EXIT
+          "${PG16[@]}" pg_dump --format=custom --no-owner --no-acl masjid_ci > "$ARCHIVE"
+          "${PG16[@]}" createdb masjid_ci_restore
+          "${PG16[@]}" pg_restore --single-transaction --exit-on-error --no-owner --no-acl --dbname=masjid_ci_restore < "$ARCHIVE"
           node scripts/test-restore.mjs
           DATABASE_URL="$SILA_RESTORE_DATABASE_URL" npx prisma migrate status
       - run: npm run check
