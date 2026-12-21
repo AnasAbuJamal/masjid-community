@@ -80,10 +80,10 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq postgresql-client >/dev/null
           fi
-          # pg_dump must not be older than the PostgreSQL 16 CI service.
-          if [ "$(pg_dump --version | grep -oE '[0-9]+' | head -n 1)" -lt 16 ]; then
+          if [ "$(pg_dump --version | grep -oE '[0-9]+' | head -n 1)" -ne 16 ]; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq postgresql-client-16 >/dev/null
+            export PATH="/usr/lib/postgresql/16/bin:$PATH"
           fi
           export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=masjid_ci PGPASSWORD=ci_only_password
           ARCHIVE="$(mktemp /tmp/sila-ci-restore-XXXXXXXX.dump)"
