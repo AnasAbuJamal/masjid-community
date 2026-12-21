@@ -1,5 +1,5 @@
 import React,{useLayoutEffect,useRef,useState} from "react";
-import {Alert,Text} from "react-native";
+import {Alert,Linking,Text} from "react-native";
 import {router} from "expo-router";
 import {Action,Card,Feedback,Head,Shell} from "../../src/ui";
 import {S,T} from "../../src/theme";
@@ -39,7 +39,8 @@ export default function Subscriptions(){
   const ticket=gate.current.begin();if(ticket===null)return;
   setBusy(true);setError("");setNotice("");
   try{
-   const response=await apiPost<{giftId:string;status:string;cancelled:boolean;pending:boolean}>("donations/recurring/"+encodeURIComponent(gift.id)+"/cancel",{confirm:true});
+   const body=gift.status==="pending"?{confirm:true,expirePendingCheckout:true}:{confirm:true};
+   const response=await apiPost<{giftId:string;status:string;cancelled:boolean;pending:boolean}>("donations/recurring/"+encodeURIComponent(gift.id)+"/cancel",body);
    if(!gate.current.isCurrent(ticket)||scopeRef.current!==expectedScope)return;
    const outcome=cancellationOutcome(gift.id,response);
    if(outcome===null)throw new Error(t("giving.error"));
@@ -48,7 +49,22 @@ export default function Subscriptions(){
   }catch(e){if(gate.current.isCurrent(ticket))setError(e instanceof Error?e.message:t("giving.error"));}
   finally{if(gate.current.finish(ticket))setBusy(false);}
  }
- function confirmCancel(gift:Gift){const expectedScope=scope;Alert.alert(t("giving.cancelTitle"),t("giving.cancelTerms"),[{text:t("giving.dismiss"),style:"cancel"},{text:t("giving.cancel"),style:"destructive",onPress:()=>void cancel(gift,expectedScope)}]);}
+ async function updatePaymentMethod(gift:Gift){
+  const expectedScope=scope;
+  if(scopeRef.current!==expectedScope||!canAct||detail?.gift.id!==gift.id)return;
+  const ticket=gate.current.begin();if(ticket===null)return;
+  setBusy(true);setError("");setNotice("");
+  try{
+   const response=await apiPost<{giftId:string;portalUrl:string}>("donations/recurring/"+encodeURIComponent(gift.id)+"/payment-method",{confirm:true});
+   if(!gate.current.isCurrent(ticket)||scopeRef.current!==expectedScope)return;
+   if(response.giftId!==gift.id||!response.portalUrl||!response.portalUrl.startsWith("https://billing.stripe.com/"))
+    throw new Error(t("giving.updateMethodError"));
+   await Linking.openURL(response.portalUrl);
+   setNotice(t("giving.updateMethodOpened"));
+  }catch(e){if(gate.current.isCurrent(ticket))setError(e instanceof Error?e.message:t("giving.updateMethodError"));}
+  finally{if(gate.current.finish(ticket))setBusy(false);}
+ }
+ function confirmCancel(gift:Gift){const expectedScope=scope;Alert.alert(t("giving.cancelTitle"),t("giving.cancelTerms"),[{text:t("giving.dismiss"),style:"cancel"},{text:t(gift.status==="pending"?"giving.cancelPendingCheckout":"giving.cancel"),style:"destructive",onPress:()=>void cancel(gift,expectedScope)}]);}
  function giftSummary(gift:Gift){return <><Text style={[S.headline,textStyle]}>{gift.campaign.title}</Text><Text style={[S.label,textStyle]}>{givingMoney(gift.amountMinor,gift.currency,language)} · {t("giving.monthly")}</Text><Text style={[S.bodyText,textStyle]}>{t(giftStatusKey(gift.status))}</Text><Text style={[S.muted,textStyle]}>{timestamp(gift.createdAt)}</Text>{gift.cancelRequestedAt&&gift.status!=="cancelled"?<Text style={[S.muted,textStyle]}>{t("giving.cancelPending")}</Text>:null}</>;}
  function restart(){setSelection({scope:baseScope,id:selected.id,cursor:""});void resource.refresh();}
  return <Shell>
@@ -58,7 +74,9 @@ export default function Subscriptions(){
  {!sessionLoading&&!user?.isVerified?<Card><Text style={[S.bodyText,textStyle]}>{t("giving.verify")}</Text><Action label={t("giving.signIn")} onPress={()=>router.push("/auth")}/></Card>:null}
  <Feedback loading={sessionLoading||resource.loading} error={resource.error} empty={!!list&&!list.items.length} refresh={restart}/>
  {list?.items.map(gift=><Card key={gift.id} style={{gap:12}}>{giftSummary(gift)}<Action secondary label={t("giving.history")} onPress={()=>setSelection({scope:baseScope,id:gift.id,cursor:""})}/></Card>)}
- {detail?<><Card style={{gap:12}}>{giftSummary(detail.gift)}<Text style={[S.muted,textStyle]}>{t("giving.cancelTerms")}</Text>{detail.gift.status!=="cancelled"?<Action secondary disabled={!canAct||busy} loading={busy} label={t("giving.cancel")} onPress={()=>confirmCancel(detail.gift)}/>:null}</Card>
+ {detail?<><Card style={{gap:12}}>{giftSummary(detail.gift)}<Text style={[S.muted,textStyle]}>{t("giving.cancelTerms")}</Text>
+ {["active","past_due","incomplete","paused"].includes(detail.gift.status)?<Action secondary disabled={!canAct||busy} loading={busy} label={t("giving.updateMethod")} onPress={()=>void updatePaymentMethod(detail.gift)}/>:null}
+ {detail.gift.status!=="cancelled"?<Action secondary disabled={!canAct||busy} loading={busy} label={t(detail.gift.status==="pending"?"giving.cancelPendingCheckout":"giving.cancel")} onPress={()=>confirmCancel(detail.gift)}/>:null}</Card>
  {!detail.installments.length?<Text style={[S.muted,textStyle]}>{t("giving.noInstallments")}</Text>:null}
  {detail.installments.map(invoice=><Card key={invoice.invoiceId} style={{gap:8}}><Text style={[S.label,textStyle]}>{givingMoney(invoice.amountMinor,invoice.currency,language)}</Text><Text style={[S.bodyText,textStyle]}>{t(invoice.status==="refunded"?"giving.invoiceRefunded":invoice.status==="paid"?"giving.invoicePaid":invoice.status==="failed"||invoice.status==="uncollectible"?"giving.invoiceFailed":"giving.invoicePending")}</Text><Text style={[S.muted,textStyle]}>{timestamp(invoice.createdAt)}</Text>{hasFinalGivingReceipt(invoice)?<Action secondary disabled={!canAct} label={t("giving.receipt")} onPress={()=>{if(scopeRef.current===scope)router.push({pathname:"/receipt/[id]",params:{id:invoice.receiptId!}});}}/>:<Text style={[S.muted,textStyle]}>{t("giving.noReceipt")}</Text>}</Card>)}</>:null}
  {notice?<Text accessibilityLiveRegion="polite" style={[S.bodyText,textStyle]}>{notice}</Text>:null}

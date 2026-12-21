@@ -1,9 +1,29 @@
 import { Platform, StyleSheet } from "react-native";
-export const T={
+export type ColorPalette={bg:string;card:string;ice:string;blue:string;deep:string;ink:string;muted:string;line:string;soft:string;success:string;danger:string;white:string};
+export const T:ColorPalette={
  bg:"#F7FBFF",card:"#FFFFFF",ice:"#EAF6FF",blue:"#287FCB",deep:"#15588E",
  ink:"#122B43",muted:"#526B7D",line:"#D7EAF8",soft:"#F0F9FF",
  success:"#177550",danger:"#BD3040",white:"#FFFFFF",
 };
+export const DARK_PALETTE:ColorPalette={
+ bg:"#091522",card:"#102336",ice:"#16324B",blue:"#5BA8EC",deep:"#8BC7F8",
+ ink:"#F1F7FD",muted:"#B3C7D9",line:"#284663",soft:"#12283C",
+ success:"#5DD09D",danger:"#FF7B89",white:"#FFFFFF",
+};
+export const HIGH_CONTRAST_LIGHT:ColorPalette={
+ bg:"#FFFFFF",card:"#FFFFFF",ice:"#E5F2FF",blue:"#004A8F",deep:"#00315E",
+ ink:"#000000",muted:"#1A2B3C",line:"#00315E",soft:"#F0F6FC",
+ success:"#005A32",danger:"#9E0B1C",white:"#FFFFFF",
+};
+export const HIGH_CONTRAST_DARK:ColorPalette={
+ bg:"#000000",card:"#0A0F16",ice:"#12263A",blue:"#80C4FF",deep:"#B3DCFF",
+ ink:"#FFFFFF",muted:"#E2ECF5",line:"#80C4FF",soft:"#0E1C2B",
+ success:"#7CE6B5",danger:"#FF9AA4",white:"#FFFFFF",
+};
+export function getAccessiblePalette(options:{scheme:"light"|"dark";highContrast?:boolean}):ColorPalette{
+ if(options.scheme==="dark")return options.highContrast?HIGH_CONTRAST_DARK:DARK_PALETTE;
+ return options.highContrast?HIGH_CONTRAST_LIGHT:T;
+}
 // Native layout units are points on iOS and dp on Android.
 export const minimumTouchTarget=Platform.OS==="ios"?44:48;
 export const S=StyleSheet.create({

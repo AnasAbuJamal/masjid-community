@@ -50,4 +50,8 @@ export const givingWords={
  "giving.zone":{en:"Mosque timezone",ar:"المنطقة الزمنية للمسجد"},
  "giving.timeUnavailable":{en:"Verified time unavailable",ar:"الوقت المعتمد غير متاح"},
  "giving.noInstallments":{en:"No payment installments recorded yet.",ar:"لم تُسجّل دفعات بعد."},
+ "giving.updateMethod":{en:"Update payment method",ar:"تحديث وسيلة الدفع"},
+ "giving.updateMethodOpened":{en:"Secure provider portal opened. Payment status changes only after verification.",ar:"تم فتح بوابة مزود الدفع الآمنة. لا تتغير حالة الدفع إلا بعد التحقق."},
+ "giving.updateMethodError":{en:"Could not open the secure payment-method portal.",ar:"تعذر فتح بوابة تحديث وسيلة الدفع الآمنة."},
+ "giving.cancelPendingCheckout":{en:"Cancel pending checkout",ar:"إلغاء عملية الدفع المعلقة"},
 } as const;

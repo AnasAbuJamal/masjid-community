@@ -38,3 +38,29 @@ export async function hydrateRecurringInvoice(invoice:Stripe.Invoice){
  // Retrieve only the signed invoice id, never a client supplied URL.
  return provider().invoices.retrieve(invoice.id,{expand:["payments"]});
 }
+export async function expireRecurringCheckoutSession(sessionId:string){
+ if(synthetic())return {id:sessionId,status:"expired" as const,subscription:null};
+ const stripe=provider();
+ const existing=await stripe.checkout.sessions.retrieve(sessionId);
+ if(existing.subscription)return {id:existing.id,status:existing.status,subscription:existing.subscription};
+ if(existing.status==="expired")return {id:existing.id,status:"expired" as const,subscription:null};
+ if(existing.status==="open"){
+  const expired=await stripe.checkout.sessions.expire(sessionId);
+  return {id:expired.id,status:expired.status,subscription:expired.subscription};
+ }
+ return {id:existing.id,status:existing.status,subscription:existing.subscription};
+}
+export async function createPaymentMethodPortalSession(customerId:string,subscriptionId:string,returnUrl:string){
+ if(synthetic()){
+  return {id:"bps_test_synthetic_"+subscriptionId,url:"https://billing.stripe.com/p/session/test_"+subscriptionId};
+ }
+ return provider().billingPortal.sessions.create({
+  customer:customerId,
+  return_url:returnUrl,
+  flow_data:{
+   type:"payment_method_update",
+   after_completion:{type:"redirect",redirect:{return_url:returnUrl}}
+  }
+ });
+}
+

@@ -99,6 +99,9 @@ model Organization {
   analyticsConsents OrganizationAnalyticsConsent[]
   integrityAuditEvents IntegrityAuditEvent[]
   supportCases SupportCase[]
+  settlementBatches SettlementBatch[]
+  grantReviews RoleGrantReview[]
+  pushDevices PushDevice[]
 }
 model Venue {
   id String @id @default(cuid())
@@ -127,9 +130,12 @@ model User {
   mfaPendingSecretEncrypted String?
   mfaEnabledAt DateTime?
   mfaLastCounter Int @default(0)
+  mfaKeyVersion Int @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   sessions AuthSession[]
+  refreshTokens RefreshToken[]
+  mfaRecoveryCodes MfaRecoveryCode[]
   emailTokens EmailToken[]
   resetTokens PasswordResetToken[]
   rsvps EventRSVP[]
@@ -155,6 +161,11 @@ model User {
   outboxEvents OutboxEvent[]
   auditEvents AuditEvent[]
   payoutReviewNotes PayoutReviewNote[]
+  exceptionResolutionsRequested PayoutExceptionResolution[] @relation("ExceptionRequester")
+  exceptionResolutionsDecided PayoutExceptionResolution[] @relation("ExceptionDecider")
+  settlementBatchesPrepared SettlementBatch[] @relation("SettlementPreparer")
+  settlementBatchesProposed SettlementBatch[] @relation("SettlementProposer")
+  settlementBatchesApproved SettlementBatch[] @relation("SettlementApprover")
   invitationsIssued StaffInvitation[] @relation("StaffInvitationIssuer")
   invitationsAccepted StaffInvitation[] @relation("StaffInvitationAccepter")
   authoredAssignments SchoolAssignment[] @relation("AssignmentAuthor")
@@ -173,6 +184,8 @@ model User {
   approvedFaithNotices FaithNotice[]
   memberships OrganizationMembership[]
   grantedRoles RoleGrant[]
+  grantReviews RoleGrantReview[] @relation("GrantReviewer")
+  pushDevices PushDevice[]
   supportCasesCreated SupportCase[] @relation("SupportCaseCreator")
   supportNotesAuthored SupportCaseNote[] @relation("SupportNoteAuthor")
 }
@@ -188,6 +201,7 @@ model AuthSession {
   // is scoped to this individual session and is never taken from a header.
   selectedOrganizationId String?
   createdAt DateTime @default(now())
+  refreshTokens RefreshToken[]
   @@index([userId,expiresAt])
   @@index([userId,selectedOrganizationId])
 }
@@ -634,6 +648,8 @@ model ProviderPayout {
   observedAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   notes PayoutReviewNote[]
+  settlementBatch SettlementBatch?
+  exceptionResolutions PayoutExceptionResolution[]
   @@index([organizationId,state,observedAt])
 }
 model PayoutReviewNote {
@@ -644,6 +660,7 @@ model PayoutReviewNote {
   author User @relation(fields:[authorId],references:[id],onDelete:Restrict)
   body String
   createdAt DateTime @default(now())
+  resolution PayoutExceptionResolution?
   @@index([payoutId,createdAt])
 }
 model PaymentEvent {
@@ -996,6 +1013,9 @@ model DeletionRequest {
   user User @relation("DeletionSubject",fields:[userId],references:[id])
   status DeletionStatus @default(pending)
   reason String?
+  legalHoldActive Boolean @default(false)
+  retentionCategory String?
+  reviewDecisionNote String?
   reviewedById String?
   reviewer User? @relation("DeletionReviewer",fields:[reviewedById],references:[id])
   reviewedAt DateTime?
@@ -1099,6 +1119,7 @@ model JournalEntry {
   sourceId String
   postedAt DateTime @default(now())
   lines JournalLine[]
+  settlementBatch SettlementBatch?
   @@unique([sourceType,sourceId])
   @@index([organizationId,postedAt])
 }
@@ -1227,6 +1248,7 @@ model RoleGrant {
   grantedAt DateTime @default(now())
   expiresAt DateTime?
   revokedAt DateTime?
+  reviews RoleGrantReview[]
   @@unique([membershipId,capability])
   @@index([membershipId,revokedAt,expiresAt])
 }
@@ -1324,3 +1346,188 @@ model SupportCaseNote {
   createdAt DateTime @default(now())
   @@index([caseId,createdAt,id])
 }
+
+// F-031: Settlement & bank reconciliation engine (maker/checker, balanced journals).
+enum SettlementItemKind {
+  charge
+  refund
+  fee
+  adjustment
+  dispute
+  dispute_reversal
+  payout
+}
+enum SettlementBatchStatus {
+  open
+  balanced
+  discrepancy
+  proposed_reconciled
+  reconciled
+}
+enum ExceptionResolutionStatus {
+  requested
+  resolved
+  rejected
+}
+enum ExceptionResolutionCode {
+  bank_statement_matched
+  provider_fee_documented
+  refund_confirmed
+  bank_return_resolved
+  ledger_adjusted
+  duplicate_note_superseded
+}
+model SettlementBatch {
+  id String @id @default(cuid())
+  organizationId String
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Restrict)
+  payoutId String? @unique
+  payout ProviderPayout? @relation(fields:[payoutId],references:[id],onDelete:Restrict)
+  label String
+  currency String @default("usd")
+  periodStart DateTime
+  periodEnd DateTime
+  bankStatementRef String?
+  bankDepositedMinor Int?
+  bankDepositedAt DateTime?
+  grossChargeMinor Int @default(0)
+  refundMinor Int @default(0)
+  feeMinor Int @default(0)
+  adjustmentMinor Int @default(0)
+  disputeMinor Int @default(0)
+  netCalculatedMinor Int @default(0)
+  varianceMinor Int?
+  unmatchedCount Int @default(0)
+  status SettlementBatchStatus @default(open)
+  preparedById String
+  preparedBy User @relation("SettlementPreparer",fields:[preparedById],references:[id],onDelete:Restrict)
+  proposedById String?
+  proposedBy User? @relation("SettlementProposer",fields:[proposedById],references:[id],onDelete:Restrict)
+  proposedAt DateTime?
+  approvedById String?
+  approvedBy User? @relation("SettlementApprover",fields:[approvedById],references:[id],onDelete:Restrict)
+  approvedAt DateTime?
+  journalEntryId String? @unique
+  journalEntry JournalEntry? @relation(fields:[journalEntryId],references:[id],onDelete:Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items SettlementLineItem[]
+  @@index([organizationId,status,createdAt])
+}
+model SettlementLineItem {
+  id String @id @default(cuid())
+  batchId String
+  batch SettlementBatch @relation(fields:[batchId],references:[id],onDelete:Restrict)
+  providerTxnId String @unique
+  kind SettlementItemKind
+  grossMinor Int
+  feeMinor Int @default(0)
+  netMinor Int
+  currency String @default("usd")
+  sourceType String?
+  sourceId String?
+  paymentIntentId String?
+  matched Boolean @default(false)
+  mismatchReason String?
+  occurredAt DateTime
+  createdAt DateTime @default(now())
+  @@index([batchId,kind,occurredAt])
+  @@index([paymentIntentId])
+}
+model PayoutExceptionResolution {
+  id String @id @default(cuid())
+  noteId String @unique
+  note PayoutReviewNote @relation(fields:[noteId],references:[id],onDelete:Restrict)
+  payoutId String
+  payout ProviderPayout @relation(fields:[payoutId],references:[id],onDelete:Restrict)
+  resolutionCode ExceptionResolutionCode
+  status ExceptionResolutionStatus @default(requested)
+  requestedById String
+  requestedBy User @relation("ExceptionRequester",fields:[requestedById],references:[id],onDelete:Restrict)
+  decidedById String?
+  decidedBy User? @relation("ExceptionDecider",fields:[decidedById],references:[id],onDelete:Restrict)
+  createdAt DateTime @default(now())
+  decidedAt DateTime?
+  @@index([payoutId,status])
+}
+
+// F-038: Hashed one-time MFA recovery codes & rotating refresh token families.
+model MfaRecoveryCode {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  batchId String
+  codeHash String
+  consumedAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([userId,codeHash])
+  @@index([userId,consumedAt,revokedAt])
+}
+model RefreshToken {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  sessionId String
+  session AuthSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  familyId String
+  tokenHash String @unique
+  parentId String?
+  replacedById String?
+  expiresAt DateTime
+  consumedAt DateTime?
+  revokedAt DateTime?
+  revokedReason String?
+  createdAt DateTime @default(now())
+  @@index([familyId,revokedAt])
+  @@index([userId,expiresAt])
+  @@index([sessionId])
+}
+
+// F-039: Independent scoped role-grant recertification history.
+enum GrantReviewDecision {
+  approved
+  revoked
+}
+model RoleGrantReview {
+  id String @id @default(cuid())
+  grantId String
+  grant RoleGrant @relation(fields:[grantId],references:[id],onDelete:Restrict)
+  organizationId String
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Restrict)
+  reviewerId String
+  reviewer User @relation("GrantReviewer",fields:[reviewerId],references:[id],onDelete:Restrict)
+  decision GrantReviewDecision
+  reason String
+  nextReviewAt DateTime?
+  reviewedAt DateTime @default(now())
+  @@index([grantId,reviewedAt])
+  @@index([organizationId,reviewedAt])
+}
+
+// F-042: Bounded push device token lifecycle (never expose raw token in reads).
+enum PushPlatform {
+  ios
+  android
+  web
+}
+model PushDevice {
+  id String @id @default(cuid())
+  organizationId String
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Restrict)
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  platform PushPlatform
+  tokenHash String
+  tokenSuffix String
+  enabled Boolean @default(true)
+  failureCount Int @default(0)
+  lastErrorCode String?
+  lastRegisteredAt DateTime @default(now())
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([organizationId,userId,tokenHash])
+  @@index([userId,organizationId,enabled,revokedAt])
+}
+

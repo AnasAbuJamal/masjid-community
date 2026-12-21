@@ -116,5 +116,29 @@ try{
  assert.equal((await call("receipts/"+foreignReceipt.id)).status,404,"same owner cannot fetch foreign mosque receipt from pilot context");
  await db.paymentReceipt.delete({where:{id:foreignReceipt.id}});await db.donation.delete({where:{id:foreignDonation.id}});
  await db.donationCampaign.delete({where:{id:foreignCampaign.id}});await db.organization.delete({where:{id:foreign.id}});foreign=null;
- console.log("Verified explicit monthly consent, idempotent checkout, provider mandate binding, signed per-period payments, failed recovery, refunds, 23-row private history, owner/mosque isolation and terminal cancellation; no real provider calls.");
+ // Verify hosted payment-method recovery portal on past-due mandate + pending checkout expiry on another gift.
+ const pendingTerms={...terms,requestKey:"recurring_pending_cancel_"+run};
+ const pendingStart=await call("donations/recurring","POST",pendingTerms);assert.equal(pendingStart.status,201,JSON.stringify(pendingStart));
+ const pendingId=pendingStart.data.giftId;
+ assert.equal((await call("donations/recurring/"+pendingId+"/payment-method","POST",{confirm:true})).status,409,"unbound pending gift cannot open payment-method portal");
+ const expiredCancel=await call("donations/recurring/"+pendingId+"/cancel","POST",{confirm:true,expirePendingCheckout:true});
+ assert.equal(expiredCancel.status,200,JSON.stringify(expiredCancel));
+ assert.equal(expiredCancel.data.cancelled,true);
+ assert.equal((await db.recurringGift.findUniqueOrThrow({where:{id:pendingId}})).status,"cancelled");
+
+ const activeTerms={...terms,requestKey:"recurring_portal_"+run};
+ const activeStart=await call("donations/recurring","POST",activeTerms);assert.equal(activeStart.status,201,JSON.stringify(activeStart));
+ const activeId=activeStart.data.giftId;
+ const activeConsent=await db.recurringGift.findUniqueOrThrow({where:{id:activeId}});
+ const activeSub="sub_ci_portal_"+run,activeCus="cus_ci_portal_"+run;
+ await signed("checkout.session.completed",{id:activeConsent.stripeSessionId,mode:"subscription",amount_total:2500,currency:"usd",payment_status:"paid",
+  subscription:activeSub,customer:activeCus,metadata:{recurringGiftId:activeId}});
+ await signed("customer.subscription.created",{id:activeSub,customer:activeCus,status:"past_due",metadata:{recurringGiftId:activeId},
+  items:{has_more:false,data:[{quantity:1,price:{currency:"usd",unit_amount:2500,recurring:{interval:"month",interval_count:1}}}]}});
+ assert.equal((await call("donations/recurring/"+activeId+"/payment-method","POST",{confirm:true},otherLogin.data.token)).status,404);
+ const portal=await call("donations/recurring/"+activeId+"/payment-method","POST",{confirm:true});
+ assert.equal(portal.status,200,JSON.stringify(portal));
+ assert.ok(portal.data.portalUrl.startsWith("https://billing.stripe.com/"));
+
+ console.log("Verified explicit monthly consent, idempotent checkout, provider mandate binding, pending expiry, payment-method recovery portal, signed per-period payments, failed recovery, refunds, 23-row private history, owner/mosque isolation and terminal cancellation; no real provider calls.");
 }finally{await db.$disconnect();}

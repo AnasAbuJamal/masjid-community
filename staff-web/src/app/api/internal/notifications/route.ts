@@ -96,18 +96,28 @@ export async function GET(req:NextRequest){
       Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":row.id},
       body:JSON.stringify({from,to:[row.user.email],subject:"You have a new Masjid Community update",
        text:"A community notification is available in your account. Sign in directly to "+origin+" to read it. This message contains no private school or payment details."})});
-    if(!response.ok)throw new Error("provider_"+response.status);
+    if(!response.ok){
+      const retryHeader=response.headers.get("retry-after");
+      const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader.trim())?Number(retryHeader.trim()):0;
+      const err=new Error("provider_"+response.status) as Error & {statusCode?:number;retryAfterMs?:number};
+      err.statusCode=response.status;
+      if(retrySeconds>0)err.retryAfterMs=Math.min(24*60*60_000,Math.max(60_000,retrySeconds*1000));
+      throw err;
+    }
     const reply=await response.json().catch(()=>({}));
     await db.outboxEvent.update({where:{id:row.id},data:{status:"delivered",sentAt:new Date(),leaseUntil:null,
       lastErrorCode:null,providerMessageId:typeof reply.id==="string"?reply.id:null}});
     delivered++;
    }catch(error){
     const attempts=row.attempts;
-    const exhausted=attempts>=6;
-    const retryAfter=new Date(Date.now()+Math.min(24*60*60_000,Math.pow(2,attempts)*60_000));
+    const statusCode=(error as {statusCode?:number}|null)?.statusCode;
+    const permanentBounce=statusCode===400||statusCode===403||statusCode===404||statusCode===422;
+    const exhausted=permanentBounce||attempts>=6;
+    const retryAfterMs=(error as {retryAfterMs?:number}|null)?.retryAfterMs;
+    const retryAfter=new Date(Date.now()+(retryAfterMs??Math.min(24*60*60_000,Math.pow(2,attempts)*60_000)));
     const code=error instanceof Error&&/^provider_\d{3}$/.test(error.message)?error.message:"provider_unavailable";
     await db.outboxEvent.update({where:{id:row.id},data:{status:exhausted?"exhausted":"retry",leaseUntil:null,
-      availableAt:retryAfter,lastErrorCode:code}});
+      availableAt:retryAfter,lastErrorCode:permanentBounce?code+"_permanent":code}});
     retried++;
    }
   }
