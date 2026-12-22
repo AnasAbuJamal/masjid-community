@@ -217,7 +217,7 @@ small,.small{color:var(--muted);font-size:.84rem}
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  background:rgba(36,30,58,.44);
+  background:rgba(36,30,58,.72);
   backdrop-filter:blur(26px) saturate(165%);
   -webkit-backdrop-filter:blur(26px) saturate(165%);
   border-bottom:1px solid var(--line);

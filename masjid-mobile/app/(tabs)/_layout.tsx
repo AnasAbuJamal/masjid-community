@@ -1,5 +1,5 @@
 import React from "react";
-import {View} from "react-native";
+import {Platform,View} from "react-native";
 import {Tabs} from "expo-router";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 import {G,webGlass} from "../../src/theme";
@@ -18,20 +18,25 @@ export default function Layout(){
  const titles:Record<string,string>={index:t("tabs.today"),salah:t("tabs.salah"),discover:t("tabs.gather"),school:t("tabs.learn"),care:t("tabs.care"),profile:t("tabs.you")};
  return <Tabs screenOptions={{
   headerShown:false,
+  sceneStyle:{backgroundColor:"transparent"},
   tabBarActiveTintColor:"#FFFFFF",
   tabBarInactiveTintColor:"rgba(255,255,255,0.66)",
   tabBarShowLabel:true,
+  tabBarLabelPosition:"below-icon",
   tabBarLabelStyle:{fontWeight:"600",fontSize:10,marginTop:2},
+  tabBarItemStyle:{paddingVertical:0,justifyContent:"center"},
   tabBarStyle:{
    position:"absolute",
    left:14,
    right:14,
    bottom:14,
-   height:68,
-   paddingTop:8,
-   paddingBottom:8,
+   ...(Platform.OS==="web"?({maxWidth:480,marginHorizontal:"auto"} as object):{}),
+   height:66,
+   paddingTop:0,
+   paddingBottom:0,
    paddingHorizontal:6,
    borderRadius:30,
+   overflow:"hidden",
    backgroundColor:G.dock,
    borderWidth:1,
    borderTopWidth:1,
