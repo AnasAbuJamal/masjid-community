@@ -12,8 +12,8 @@ export function Shell({children}:{children:React.ReactNode}){
  if(Platform.OS==="web"){
   return <SafeAreaView edges={["top"]} style={{flex:1,backgroundColor:"transparent"}}>{inner}</SafeAreaView>;
  }
- return <SafeAreaView edges={["top"]} style={{flex:1,backgroundColor:"#534B74"}}>
-  <LinearGradient colors={["#6D77A7","#8D80AC","#77628C","#40365A"]} start={{x:0.1,y:0}} end={{x:0.9,y:1}} style={{flex:1}}>
+ return <SafeAreaView edges={["top"]} style={{flex:1,backgroundColor:"#184C82"}}>
+  <LinearGradient colors={["#2A6FB0","#1E5792","#174576","#0F2E54"]} start={{x:0.1,y:0}} end={{x:0.9,y:1}} style={{flex:1}}>
    {inner}
   </LinearGradient>
  </SafeAreaView>;

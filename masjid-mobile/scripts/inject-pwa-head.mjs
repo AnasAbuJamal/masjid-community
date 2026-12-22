@@ -11,7 +11,7 @@ if (!html.includes("</head>")) {
 
 const pwaHead = [
   '    <meta name="description" content="Published prayer times, official notices, gatherings, and member services from your mosque." />',
-  '    <meta name="theme-color" content="#565078" />',
+  '    <meta name="theme-color" content="#1C5490" />',
   '    <meta name="apple-mobile-web-app-capable" content="yes" />',
   '    <meta name="mobile-web-app-capable" content="yes" />',
   '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',

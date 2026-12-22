@@ -1,17 +1,17 @@
 :root{
   color-scheme:dark;
-  --canvas:#4d466d;
+  --canvas:#16467a;
   --card:rgba(255,255,255,.15);
   --card-strong:rgba(255,255,255,.22);
   --ice:rgba(255,255,255,.12);
-  --blue:#8e83d4;
+  --blue:#58a6e8;
   --deep:#ffffff;
   --ink:#ffffff;
-  --muted:rgba(255,255,255,.78);
-  --line:rgba(255,255,255,.28);
-  --line-bright:rgba(255,255,255,.52);
-  --accent:#f5d5c6;
-  --ink-pearl:#231b3d;
+  --muted:rgba(255,255,255,.82);
+  --line:rgba(255,255,255,.30);
+  --line-bright:rgba(255,255,255,.56);
+  --accent:#d6ecff;
+  --ink-pearl:#0d2c54;
   --danger:#ffd2c8;
   --radius:26px;
 }
@@ -23,10 +23,10 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",sans-serif;
   line-height:1.5;
   min-height:100vh;
-  background-color:#4f486d;
+  background-color:#16467a;
   background-image:
-    radial-gradient(ellipse at 14% 8%,rgba(196,184,238,.28) 0%,transparent 46%),
-    radial-gradient(ellipse at 86% 82%,rgba(244,198,192,.24) 0%,transparent 44%),
+    radial-gradient(ellipse at 14% 8%,rgba(145,208,255,.24) 0%,transparent 46%),
+    radial-gradient(ellipse at 86% 82%,rgba(232,245,255,.20) 0%,transparent 44%),
     url("/images/dusk-bg-wide.jpg");
   background-size:cover;
   background-position:center center;
@@ -36,7 +36,7 @@ body::before{
   content:"";
   position:fixed;
   inset:0;
-  background:linear-gradient(180deg,rgba(42,37,68,.18) 0%,rgba(50,42,74,.28) 60%,rgba(34,28,54,.44) 100%);
+  background:linear-gradient(180deg,rgba(10,38,72,.18) 0%,rgba(12,42,80,.28) 60%,rgba(8,28,56,.44) 100%);
   pointer-events:none;
   z-index:0;
 }
@@ -67,7 +67,7 @@ small,.small{color:var(--muted);font-size:.84rem}
   color:#fff;
 }
 .panel a{display:inline-block;margin-top:14px;color:var(--accent)}
-.panel code{background:rgba(20,16,36,.42);color:#fff;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18)}
+.panel code{background:rgba(10,34,66,.48);color:#fff;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18)}
 .masthead{
   padding:18px clamp(18px,4vw,48px);
   display:flex;
@@ -75,7 +75,7 @@ small,.small{color:var(--muted);font-size:.84rem}
   justify-content:space-between;
   gap:16px;
   border-bottom:1px solid var(--line);
-  background:rgba(36,30,58,.46);
+  background:rgba(10,34,66,.46);
   backdrop-filter:blur(26px) saturate(160%);
   -webkit-backdrop-filter:blur(26px) saturate(160%);
   position:sticky;
@@ -145,13 +145,13 @@ small,.small{color:var(--muted);font-size:.84rem}
   width:100%;
   min-height:46px;
   border:1px solid rgba(255,255,255,.32);
-  background:rgba(28,22,48,.34);
+  background:rgba(10,34,66,.42);
   color:#fff;
   border-radius:14px;
   padding:10px 13px;
 }
 .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,.54)}
-.field select option{background:#2d2546;color:#fff}
+.field select option{background:#123966;color:#fff}
 .field textarea{min-height:98px;resize:vertical}
 .notice{
   padding:13px 16px;
@@ -198,10 +198,10 @@ small,.small{color:var(--muted);font-size:.84rem}
 .kiosk-safety-message h1{color:#eef4f5;font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.035em;line-height:1.16}
 .kiosk-safety-message p{color:#d4e5e9;font-size:clamp(1rem,2vw,1.3rem)}
 .kiosk-safety-message .actions{justify-content:center;margin-top:24px}
-.kiosk-safety-cover .primary{background:#f5d5c6;color:#1e1635;border:2px solid #f5d5c6}
+.kiosk-safety-cover .primary{background:#d6ecff;color:#0d2c54;border:2px solid #d6ecff}
 
 /* Skip link */
-.skip-link{position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:200;padding:12px 18px;border-radius:12px;background:#fff;color:#1e1635;border:2px solid #443778;font-weight:700;transform:translateY(-180%)}
+.skip-link{position:fixed;inset-block-start:12px;inset-inline-start:12px;z-index:200;padding:12px 18px;border-radius:12px;background:#fff;color:#0d2c54;border:2px solid #16467a;font-weight:700;transform:translateY(-180%)}
 .skip-link:focus-visible{transform:translateY(0)}
 #page-content:focus{outline:none}
 
@@ -217,7 +217,7 @@ small,.small{color:var(--muted);font-size:.84rem}
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  background:rgba(36,30,58,.72);
+  background:rgba(10,34,66,.72);
   backdrop-filter:blur(26px) saturate(165%);
   -webkit-backdrop-filter:blur(26px) saturate(165%);
   border-bottom:1px solid var(--line);
@@ -316,7 +316,7 @@ small,.small{color:var(--muted);font-size:.84rem}
 .admin-feature-thumb{position:relative;aspect-ratio:16 / 10;overflow:hidden}
 .admin-feature-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
 .admin-feature-card:hover .admin-feature-thumb img{transform:scale(1.04)}
-.admin-feature-num{position:absolute;top:12px;left:12px;background:rgba(36,30,58,.62);backdrop-filter:blur(12px);color:#fff;font-size:.73rem;font-weight:750;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.36)}
+.admin-feature-num{position:absolute;top:12px;left:12px;background:rgba(10,34,66,.62);backdrop-filter:blur(12px);color:#fff;font-size:.73rem;font-weight:750;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.36)}
 .admin-feature-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .admin-feature-body h3{font-size:1.03rem;font-weight:720;margin:0;color:#fff}
 .admin-feature-body p{font-size:.84rem;color:var(--muted);margin:0;line-height:1.45;flex:1}
@@ -356,7 +356,7 @@ small,.small{color:var(--muted);font-size:.84rem}
 .admin-ops-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);margin-bottom:6px;font-size:.84rem;color:#fff}
 .admin-ops-row:last-child{margin-bottom:0}
 .admin-review-card{padding:12px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);margin-top:10px}
-.admin-review-card textarea{width:100%;min-height:76px;border:1px solid rgba(255,255,255,.32);border-radius:10px;padding:9px 11px;background:rgba(28,22,48,.36);color:#fff;margin-top:6px;resize:vertical}
+.admin-review-card textarea{width:100%;min-height:76px;border:1px solid rgba(255,255,255,.32);border-radius:10px;padding:9px 11px;background:rgba(10,34,66,.44);color:#fff;margin-top:6px;resize:vertical}
 
 @media(max-width:1040px){
   .admin-workspace-grid{grid-template-columns:1fr}

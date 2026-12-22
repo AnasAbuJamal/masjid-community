@@ -1,9 +1,9 @@
 .download-page {
   --d-ink: #ffffff;
-  --d-muted: rgba(255, 255, 255, 0.78);
-  --d-line: rgba(255, 255, 255, 0.28);
-  --d-line-bright: rgba(255, 255, 255, 0.52);
-  --d-accent: #f5d5c6;
+  --d-muted: rgba(255, 255, 255, 0.82);
+  --d-line: rgba(255, 255, 255, 0.30);
+  --d-line-bright: rgba(255, 255, 255, 0.56);
+  --d-accent: #d6ecff;
   min-height: 100vh;
   color: var(--d-ink);
 }
@@ -11,7 +11,7 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   padding: 18px max(24px, calc((100vw - 1100px) / 2));
   border-bottom: 1px solid var(--d-line);
-  background: rgba(36, 30, 58, 0.44);
+  background: rgba(10, 34, 66, 0.54);
   backdrop-filter: blur(26px) saturate(165%);
   -webkit-backdrop-filter: blur(26px) saturate(165%);
 }
@@ -24,7 +24,7 @@
 .download-lead { font-size: 1.06rem; line-height: 1.65; color: var(--d-muted); max-width: 560px; }
 .download-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .download-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; border-radius: 16px; font-weight: 700; text-decoration: none; }
-.download-btn-primary { background: rgba(255, 255, 255, 0.92); color: #241c3e; border: 1px solid #fff; }
+.download-btn-primary { background: rgba(255, 255, 255, 0.94); color: #0d2c54; border: 1px solid #fff; }
 .download-btn-secondary { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid var(--d-line); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 .download-url { margin-top: 14px; font-size: .86rem; color: var(--d-muted); overflow-wrap: anywhere; }
 .download-url a { color: var(--d-accent); text-decoration: underline; }

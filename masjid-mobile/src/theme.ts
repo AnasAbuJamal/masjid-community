@@ -31,20 +31,20 @@ export function getAccessiblePalette(options:{scheme:"light"|"dark";highContrast
  return options.highContrast?HIGH_CONTRAST_LIGHT:T;
 }
 
-// Translucent Liquid Glass tokens matching the dusk periwinkle/lavender/rose-gold aesthetic.
+// Translucent Liquid Glass tokens matching the Islamic sapphire-blue & pearl-white aesthetic.
 export const G={
  fill:"rgba(255,255,255,0.16)",
- fillStrong:"rgba(255,255,255,0.24)",
- fillSoft:"rgba(255,255,255,0.11)",
- fillDark:"rgba(30,24,48,0.40)",
- dock:"rgba(40,33,62,0.52)",
- border:"rgba(255,255,255,0.30)",
- borderBright:"rgba(255,255,255,0.54)",
+ fillStrong:"rgba(255,255,255,0.26)",
+ fillSoft:"rgba(255,255,255,0.12)",
+ fillDark:"rgba(12,42,78,0.44)",
+ dock:"rgba(10,34,66,0.56)",
+ border:"rgba(255,255,255,0.32)",
+ borderBright:"rgba(255,255,255,0.58)",
  text:"#FFFFFF",
- textSoft:"rgba(255,255,255,0.84)",
- textMuted:"rgba(255,255,255,0.68)",
- accent:"#F5D5C6",
- inkOnPearl:"#241C3E",
+ textSoft:"rgba(255,255,255,0.88)",
+ textMuted:"rgba(255,255,255,0.72)",
+ accent:"#D6ECFF",
+ inkOnPearl:"#0D2C54",
  dangerBg:"rgba(255,232,224,0.94)",
 };
 

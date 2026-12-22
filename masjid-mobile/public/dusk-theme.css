@@ -1,12 +1,12 @@
 html, body {
-  background-color: #4f486d;
+  background-color: #16467a;
   color: #ffffff;
 }
 
 body {
   background-image:
-    radial-gradient(ellipse at 18% 12%, rgba(206, 194, 240, 0.22) 0%, transparent 48%),
-    radial-gradient(ellipse at 86% 78%, rgba(242, 198, 190, 0.24) 0%, transparent 46%),
+    radial-gradient(ellipse at 18% 12%, rgba(145, 208, 255, 0.20) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 78%, rgba(232, 245, 255, 0.18) 0%, transparent 46%),
     url("/images/dusk-bg.jpg");
   background-size: cover;
   background-position: center center;
@@ -18,7 +18,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: linear-gradient(180deg, rgba(44, 41, 72, 0.16) 0%, rgba(56, 46, 78, 0.24) 60%, rgba(36, 30, 56, 0.36) 100%);
+  background: linear-gradient(180deg, rgba(10, 38, 72, 0.18) 0%, rgba(12, 42, 80, 0.26) 60%, rgba(8, 28, 56, 0.40) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -52,6 +52,6 @@ body::before {
 }
 
 ::selection {
-  background: rgba(243, 211, 196, 0.45);
-  color: #1c1630;
+  background: rgba(214, 236, 255, 0.48);
+  color: #0d2c54;
 }

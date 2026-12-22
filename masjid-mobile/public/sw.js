@@ -1,4 +1,4 @@
-const STATIC_CACHE = "sila-mobile-static-v4";
+const STATIC_CACHE = "sila-mobile-static-v5";
 const PRECACHE_URLS = [
   "/manifest.json",
   "/dusk-theme.css",
