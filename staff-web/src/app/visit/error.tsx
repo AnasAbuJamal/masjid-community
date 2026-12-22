@@ -31,9 +31,6 @@ export default function VisitError({
             Mobile app · تطبيق الجوال
           </a>
         </div>
-        <p className="small section">
-          <a href="/">Staff sign in</a>
-        </p>
       </section>
     </main>
   );

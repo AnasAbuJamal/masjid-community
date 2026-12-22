@@ -191,7 +191,9 @@ export default async function VisitPage({ searchParams }: PageProps) {
           <a href="#updates">{t("updates")}</a>
           <a href="#gatherings">{t("gatherings")}</a>
           <a href={href("/download")}>{lang==="ar"?"تطبيق الجوال":"Mobile app"}</a>
-          <a className="visit-staff-link" href="/">{t("staffSignIn")}</a>
+          {!process.env.SILA_STAFF_PORTAL_KEY?.trim() ? (
+            <a className="visit-staff-link" href="/">{t("staffSignIn")}</a>
+          ) : null}
           <span className="visit-language" aria-label={t("languageNav")}>
            <a href={changeLanguage("en")} lang="en" dir="ltr"
             aria-current={lang==="en"?"page":undefined}>English</a>

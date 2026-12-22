@@ -11,7 +11,39 @@ function isSameAuthority(req: NextRequest, origin: string | null): boolean {
   return !!host && origin === `${req.nextUrl.protocol}//${host}`;
 }
 
+function isProtectedPortalPath(pathname: string): boolean {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/staff" ||
+    pathname.startsWith("/staff/") ||
+    pathname === "/mfa" ||
+    pathname.startsWith("/mfa/") ||
+    pathname.startsWith("/host/")
+  );
+}
+
 export function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  if (isProtectedPortalPath(pathname)) {
+    const privatePortalEnabled = !!process.env.SILA_STAFF_PORTAL_KEY?.trim();
+    const hasSessionCookie = !!req.cookies.get("masjid_session")?.value;
+    if (privatePortalEnabled && !hasSessionCookie) {
+      return new NextResponse("Not Found", {
+        status: 404,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+          "Content-Type": "text/plain; charset=utf-8",
+        },
+      });
+    }
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
+
   const origin = req.headers.get("origin");
   const allowedCross = isAllowedCrossOrigin(origin);
   const sameOrigin = isSameAuthority(req, origin);
@@ -51,5 +83,16 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/v1/:path*", "/api/health", "/api/ready"],
+  matcher: [
+    "/api/v1/:path*",
+    "/api/health",
+    "/api/ready",
+    "/admin",
+    "/admin/:path*",
+    "/staff",
+    "/staff/:path*",
+    "/mfa",
+    "/mfa/:path*",
+    "/host/:path*",
+  ],
 };

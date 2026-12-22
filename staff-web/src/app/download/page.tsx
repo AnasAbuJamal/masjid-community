@@ -46,7 +46,9 @@ export default async function DownloadPage({ searchParams }: PageProps) {
         </a>
         <nav className="download-nav" aria-label={ar ? "التنقل" : "Navigation"}>
           <a href={visitHref("/visit", lang)}>{ar ? "الموقع العام" : "Public website"}</a>
-          <a href="/">{ar ? "دخول الموظفين" : "Staff sign in"}</a>
+          {!process.env.SILA_STAFF_PORTAL_KEY?.trim() ? (
+            <a href="/">{ar ? "دخول الموظفين" : "Staff sign in"}</a>
+          ) : null}
           <a href={visitHref("/download", ar ? "en" : "ar")} lang={ar ? "en" : "ar"} dir={ar ? "ltr" : "rtl"}>
             {ar ? "English" : "العربية"}
           </a>
