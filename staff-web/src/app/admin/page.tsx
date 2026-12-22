@@ -151,28 +151,62 @@ export default function Admin(){
     </div>)}
    </aside>
    <main className="admin-main">
-    <div className="admin-header-row">
-     <div>
-      <p className="eyebrow">AZURE SANCTUARY · CONTROL CENTER</p>
-      <h1>{data?.organization?.name||"Mosque Administration"}</h1>
-      <p>Real database records and published community content only.</p>
+    <section className="admin-hero-banner" aria-label="Mosque overview">
+     <div className="admin-hero-copy">
+      <p className="eyebrow">{data?.organization?.name||"Masjid Administration"} · Control Center</p>
+      <h1>Simple, calm mosque operations.</h1>
+      <p>Manage verified prayer schedules, gatherings, education, and community services from one organized workspace.</p>
+      <div className="admin-hero-actions">
+       <a className="primary" href="/admin/prayer-revisions">Open prayer schedule review</a>
+       <a className="secondary" href="/visit">View public website</a>
+      </div>
      </div>
-    </div>
-    <section className="admin-prayer-callout" aria-label="Verified prayer schedules">
-     <div>
-      <h2>Verified prayer schedules</h2>
-      <p>Prayer times are prepared as drafts, reviewed by another authorized steward, and published as a numbered revision.</p>
+     <div className="admin-hero-media">
+      <img src="/images/hero-mosque.png" width={1152} height={864} alt="Sunlit white limestone mosque courtyard and reflecting pool" />
      </div>
-     <a className="primary" href="/admin/prayer-revisions">Open prayer schedule review</a>
     </section>
     {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
     {!data?<section className="admin-card">{error?"Check your account permissions and connection.":"Loading administrative data…"}</section>:<>
-     <section className="admin-kpi-grid" aria-label="Operating overview">
-      {Object.entries(data.counts).map(([key,value])=><div className="admin-kpi-card" key={key}>
-       <p className="admin-kpi-label">{key.replace(/([A-Z])/g," $1")}</p>
-       <strong className="admin-kpi-value">{value.toLocaleString()}</strong>
-       <p className="admin-kpi-sub">Verified records</p>
+     <section className="admin-stats-strip" aria-label="Operating overview">
+      {Object.entries(data.counts).map(([key,value])=><div className="admin-stat-cell" key={key}>
+       <strong className="admin-stat-num">{value.toLocaleString()}</strong>
+       <span className="admin-stat-label">{key.replace(/([A-Z])/g," $1")}</span>
       </div>)}
+     </section>
+     <section className="admin-feature-grid" aria-label="Quick workspaces">
+      <a className="admin-feature-card" href="/admin/prayer-revisions">
+       <div className="admin-feature-thumb">
+        <img src="/images/prayer-hall.png" width={900} height={675} alt="Peaceful sunlit mosque prayer hall arches" />
+        <span className="admin-feature-num">01</span>
+       </div>
+       <div className="admin-feature-body">
+        <h3>Prayer &amp; Worship</h3>
+        <p>Draft, review, and publish verified daily prayer schedules and Friday sessions.</p>
+        <div className="admin-feature-tags"><span className="admin-feature-tag">Salah</span><span className="admin-feature-tag">Jummah</span></div>
+       </div>
+      </a>
+      <a className="admin-feature-card" href="/admin/community">
+       <div className="admin-feature-thumb">
+        <img src="/images/community-hall.png" width={900} height={675} alt="Welcoming modern mosque community lounge" />
+        <span className="admin-feature-num">02</span>
+       </div>
+       <div className="admin-feature-body">
+        <h3>Community &amp; Gatherings</h3>
+        <p>Coordinate events, circles, facility bookings, and volunteer opportunities.</p>
+        <div className="admin-feature-tags"><span className="admin-feature-tag">Events</span><span className="admin-feature-tag">Volunteers</span></div>
+       </div>
+      </a>
+      <a className="admin-feature-card" href="/admin/school">
+       <div className="admin-feature-thumb">
+        <img src="/images/library-school.png" width={900} height={675} alt="Sunlit modern mosque library and learning room" />
+        <span className="admin-feature-num">03</span>
+       </div>
+       <div className="admin-feature-body">
+        <h3>School &amp; Learning</h3>
+        <p>Oversee classes, teachers, family links, progress reports, and tuition.</p>
+        <div className="admin-feature-tags"><span className="admin-feature-tag">Classes</span><span className="admin-feature-tag">Families</span></div>
+       </div>
+      </a>
      </section>
      <section className="admin-workspace-grid">
       <div className="admin-card">
