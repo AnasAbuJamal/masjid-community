@@ -26,11 +26,51 @@ const fields:Record<Kind,{key:string;label:string;type?:string}[]>={
  milestone:[{key:"projectId",label:"Construction project"},{key:"title",label:"Milestone title"},{key:"description",label:"Milestone details",type:"textarea"},{key:"completedAt",label:"Completion time (optional)",type:"datetime-local"}],
 };
 const names:Record<Kind,string>={announcement:"Announcement",event:"Event",program:"School program",campaign:"Giving campaign",volunteer:"Volunteer opportunity",job:"Job",proposal:"Proposal",rental:"Rental resource",article:"Article",construction:"Construction project",milestone:"Construction milestone"};
+const navGroups=[
+ {title:"Overview",items:[
+  {label:"Dashboard",href:"/admin",active:true},
+  {label:"Public kiosk",href:"/kiosk",active:false},
+  {label:"Mobile app & QR",href:"/download",active:false},
+ ]},
+ {title:"Worship",items:[
+  {label:"Prayer review",href:"/admin/prayer-revisions",active:false},
+  {label:"Worship calendar",href:"/admin/worship",active:false},
+ ]},
+ {title:"Community",items:[
+  {label:"Community desk",href:"/admin/community",active:false},
+  {label:"Gathering hosts",href:"/admin/event-hosts",active:false},
+  {label:"Manage circles",href:"/admin/circles",active:false},
+  {label:"Host circles",href:"/host/circles",active:false},
+  {label:"Host check-in",href:"/host/check-in",active:false},
+  {label:"Volunteer shifts",href:"/admin/volunteers",active:false},
+  {label:"Job applications",href:"/admin/jobs",active:false},
+ ]},
+ {title:"Education",items:[
+  {label:"School",href:"/admin/school",active:false},
+  {label:"Teaching",href:"/admin/schoolwork",active:false},
+  {label:"Tuition",href:"/admin/invoices",active:false},
+ ]},
+ {title:"Finance",items:[
+  {label:"Verified giving",href:"/admin/finance",active:false},
+  {label:"Finance controls",href:"/admin/finance/manage",active:false},
+  {label:"Refund requests",href:"/admin/refunds",active:false},
+  {label:"Reconciliation",href:"/admin/reconciliation",active:false},
+ ]},
+ {title:"Operations & Security",items:[
+  {label:"Team & permissions",href:"/admin/team",active:false},
+  {label:"Facility requests",href:"/admin/operations",active:false},
+  {label:"Support desk",href:"/admin/support",active:false},
+  {label:"Event analytics",href:"/admin/analytics",active:false},
+  {label:"Privacy requests",href:"/admin/privacy",active:false},
+  {label:"Protected audit",href:"/admin/integrity-audit",active:false},
+ ]},
+];
 export default function Admin(){
  const [data,setData]=useState<Data|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [kind,setKind]=useState<Kind>("announcement"),[form,setForm]=useState<Record<string,string>>({}),[published,setPublished]=useState(false),[waitlistEnabled,setWaitlistEnabled]=useState(false),[busy,setBusy]=useState(false);
  const [accessibilityFeatures,setAccessibilityFeatures]=useState<string[]>([]);
  const [reviewStatus,setReviewStatus]=useState("all"),[reviewReasons,setReviewReasons]=useState<Record<string,string>>({});
+ const [menuOpen,setMenuOpen]=useState(false);
  const refreshEpoch=useRef(0),selectedReviewStatus=useRef("all");
  const [reviewLoading,setReviewLoading]=useState(false);
  const reload=useCallback(async()=>{
@@ -87,47 +127,107 @@ export default function Admin(){
   }catch(e){if(current())setError(e instanceof Error?e.message:"Unable to load / تعذر التحميل");}
   finally{if(current())setReviewLoading(false);}
  }
- async function logout(){await fetch("/api/v1/auth/logout",{method:"POST"});window.location.assign("/");}
- return <><header className="masthead"><div className="brand"><span className="mark">✧</span><span>Masjid Community · Control center</span></div><div className="actions"><a className="secondary" href="/admin/team">Team & permissions</a><a className="secondary" href="/admin/integrity-audit">Protected audit</a><a className="secondary" href="/admin/analytics">Private event analytics</a><a className="secondary" href="/admin/school">School</a><a className="secondary" href="/admin/schoolwork">Teaching</a><a className="secondary" href="/admin/invoices">Tuition</a><a className="secondary" href="/admin/finance">Verified giving</a><a className="secondary" href="/admin/finance/manage">Finance controls</a><a className="secondary" href="/admin/refunds">Refund requests</a><a className="secondary" href="/admin/operations">Facility requests</a><a className="secondary" href="/admin/support">Support desk</a><a className="secondary" href="/admin/volunteers">Volunteer shifts</a><a className="secondary" href="/admin/event-hosts">Gathering hosts</a><a className="secondary" href="/admin/circles">Manage circles</a><a className="secondary" href="/host/circles">Host circles</a><a className="secondary" href="/host/check-in">Host check-in</a><a className="secondary" href="/admin/jobs">Job applications</a><a className="secondary" href="/admin/worship">Worship calendar</a><a className="secondary" href="/admin/community">Community desk</a><a className="secondary" href="/admin/privacy">Privacy requests</a><a className="secondary" href="/kiosk">Public kiosk</a><button onClick={()=>void reload()} className="secondary">Refresh</button><button onClick={()=>void logout()} className="secondary">Sign out</button></div></header>
- <main className="container">
-  <div className="section panel"><h2>Verified prayer schedules</h2><p>Prayer times must be prepared as drafts, reviewed by another authorized steward, and published as a numbered revision. Direct edits are disabled.</p><a className="primary" href="/admin/prayer-revisions">Open prayer schedule review</a></div>
-  <div className="hero"><p className="eyebrow">AZURE SANCTUARY / OPERATIONS</p><h1>Carefully run. Beautifully connected.</h1><p>{data?.organization?.name||"Your mosque"} · Real data and published content only.</p></div>
-  {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
-  {!data?<section className="panel">{error?"Check your account permissions and connection.":"Loading administrative data…"}</section>:<>
-   <section className="grid" aria-label="Operating overview">{Object.entries(data.counts).map(([key,value])=><div className="tile" key={key}><p>{key.charAt(0).toUpperCase()+key.slice(1)}</p><strong>{value.toLocaleString()}</strong><p>Verified database records</p></div>)}</section>
-   <section className="section split">
-    <div className="panel"><h2>Create & publish</h2><p className="small">Items saved as drafts are not shown publicly.</p>
-     <div className="tabs" role="group" aria-label="Content type">{(Object.keys(names) as Kind[]).map(k=><button key={k} type="button" className={kind===k?"primary":"secondary"} onClick={()=>{setKind(k);setForm({});setPublished(false);setWaitlistEnabled(false);setAccessibilityFeatures([])}}>{names[k]}</button>)}</div>
-     {data.role!=="admin"?<p className="notice">Your staff role is read-only in this workspace.</p>:<div className="form">
-      {fields[kind].map(f=><div className="field" key={f.key}><label htmlFor={f.key}>{f.label}</label>{f.key==="venueId"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Unassigned venue</option>{data.venues.map(v=><option key={v.id} value={v.id}>{v.name} ({v.timeZone})</option>)}</select>
-      :f.key==="category"||f.key==="audience"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Not specified</option>{(f.key==="category"?["lecture","workshop","community_meal","youth","service","other"]:["everyone","adults","families","youth","children","women","men"]).map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select>
-      :f.key==="projectId"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Select project</option>{data.construction.map(p=><option key={p.id} value={p.id}>{p.title} · {p.status}</option>)}</select>:f.type==="textarea"?<textarea id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>:<input id={f.key} type={f.type||"text"} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>}</div>)}
-      {kind==="event"?<fieldset className="field"><legend>Verified accessibility accommodations (only check confirmed features)</legend>
-       {([["step_free","Step-free access"],["hearing_support","Hearing support"],["quiet_space","Quiet space"]] as const).map(([id,label])=><label key={id} style={{display:"block"}}><input type="checkbox" checked={accessibilityFeatures.includes(id)} onChange={e=>setAccessibilityFeatures(current=>e.target.checked?[...current,id]:current.filter(x=>x!==id))}/>{label}</label>)}
-       <p className="small">If unknown, leave unchecked. Do not imply that every venue is accessible.</p>
-      </fieldset>:null}
-      {kind==="event"?<div className="field"><label><input type="checkbox" checked={waitlistEnabled}
-       onChange={e=>setWaitlistEnabled(e.target.checked)}/> Allow a waitlist when confirmed places are full</label>
-       <p className="small">Waitlisted members are not confirmed. When a confirmed attendee cancels, the earliest waitlisted member gets that place.</p>
-      </div>:null}
-      <div className="field"><label><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Publish for community</label></div>
-      <button className="primary" onClick={()=>void submit()} disabled={busy}>{busy?"Saving…":"Save "+names[kind]}</button>
-     </div>}
+ async function logout(){await fetch("/api/v1/auth/logout",{method:"POST"});window.location.assign("/visit");}
+ return <div className="admin-shell">
+  <header className="admin-topbar">
+   <div className="admin-topbar-left">
+    <button type="button" className="admin-top-btn admin-menu-toggle" aria-expanded={menuOpen} aria-controls="admin-sidebar-nav" onClick={()=>setMenuOpen(o=>!o)}>{menuOpen?"Close":"Menu"}</button>
+    <a className="admin-brand" href="/admin"><span className="mark" aria-hidden="true">✧</span><span>SILA Admin</span></a>
+    {data?.organization?.name?<span className="admin-org-pill">{data.organization.name}</span>:null}
+   </div>
+   <div className="admin-topbar-right">
+    <a className="admin-top-btn admin-top-btn-subtle" href="/visit">Public site</a>
+    <button type="button" onClick={()=>void reload()} className="admin-top-btn">Refresh</button>
+    <button type="button" onClick={()=>void logout()} className="admin-top-btn admin-top-btn-subtle">Sign out</button>
+   </div>
+  </header>
+  <div className="admin-body">
+   <aside id="admin-sidebar-nav" className={"admin-sidebar"+(menuOpen?" open":"")} aria-label="Admin navigation">
+    {navGroups.map(group=><div className="admin-nav-group" key={group.title}>
+     <p className="admin-nav-title">{group.title}</p>
+     <nav className="admin-nav-list" aria-label={group.title}>
+      {group.items.map(item=><a key={item.href} href={item.href} className={"admin-nav-link"+(item.active?" active":"")} aria-current={item.active?"page":undefined}><span className="admin-nav-dot" aria-hidden="true"/><span>{item.label}</span></a>)}
+     </nav>
+    </div>)}
+   </aside>
+   <main className="admin-main">
+    <div className="admin-header-row">
+     <div>
+      <p className="eyebrow">AZURE SANCTUARY · CONTROL CENTER</p>
+      <h1>{data?.organization?.name||"Mosque Administration"}</h1>
+      <p>Real database records and published community content only.</p>
+     </div>
     </div>
-    <div className="panel"><h2>Current operations</h2><p className="small">Schedules and review queues are sourced from your database.</p>
-     <h3>Salah schedules</h3>{data.prayers.length?data.prayers.slice(0,6).map(p=><p className="small" key={p.id}>{p.localDate} · Fajr {p.fajr} · {p.published?"Published":"Draft"}</p>):<p className="small">No prayer schedules entered yet.</p>}
-     <h3>Announcements</h3>{data.announcements.length?data.announcements.slice(0,6).map(p=><p className="small" key={p.id}>{p.title} · {p.status}</p>):<p className="small">No announcements yet.</p>}
-     <h3>Volunteer review / مراجعة التطوع</h3>
-     <label>Status / الحالة<select value={reviewStatus} disabled={busy} onChange={e=>changeReviewStatus(e.target.value)}><option value="all">All / الكل</option><option value="submitted">Awaiting review / بانتظار المراجعة</option><option value="approved">Approved / مقبول</option><option value="declined">Declined / مرفوض</option><option value="withdrawn">Withdrawn / مسحوب</option></select></label>
-     {data.applications.length?data.applications.map(a=><div key={a.id} className="section"><strong>{a.user.firstName} {a.user.lastName}</strong><p className="small">{a.opportunity.title} · {a.status==="approved"?"Approved / مقبول":a.status==="declined"?"Declined / مرفوض":a.status==="withdrawn"?"Withdrawn / مسحوب":"Awaiting review / بانتظار المراجعة"}</p>
-      {a.decisionReason&&<p className="small">Decision reason / سبب القرار: {a.decisionReason}</p>}
-      {a.reviewedAt&&<p className="small">Reviewed / تمت المراجعة: <time dateTime={a.reviewedAt}>{new Date(a.reviewedAt).toISOString()} UTC</time> · {a.reviewedById}</p>}
-      {a.status==="submitted"&&data.role==="admin"&&<><label>Decision reason (required, 5–1000 characters) / سبب القرار (مطلوب)<textarea minLength={5} maxLength={1000} required value={reviewReasons[a.id]||""} onChange={e=>setReviewReasons(old=>({...old,[a.id]:e.target.value}))}/></label><div className="actions"><button className="secondary" disabled={busy||reviewLoading||data.applicationPage.status!==reviewStatus||(reviewReasons[a.id]||"").trim().length<5} onClick={()=>void decide(a.id,"approved")}>Approve / قبول</button><button className="secondary" disabled={busy||reviewLoading||data.applicationPage.status!==reviewStatus||(reviewReasons[a.id]||"").trim().length<5} onClick={()=>void decide(a.id,"declined")}>Decline / رفض</button></div></>}
-     </div>):<p className="small">{reviewLoading?"Loading applications / جارٍ تحميل الطلبات":"No matching applications / لا توجد طلبات مطابقة."}</p>}
-     {data.applicationPage.nextCursor&&data.applicationPage.status===reviewStatus&&<button disabled={busy||reviewLoading} className="secondary" onClick={()=>void moreApplications()}>Load more applications / عرض المزيد من الطلبات</button>}
-    </div>
-   </section>
-  </>}
-  <footer className="footer">Every publication and decision must match the mosque's policies. Payments, verification and migration gates must pass before production release.</footer>
- </main></>;
+    <section className="admin-prayer-callout" aria-label="Verified prayer schedules">
+     <div>
+      <h2>Verified prayer schedules</h2>
+      <p>Prayer times are prepared as drafts, reviewed by another authorized steward, and published as a numbered revision.</p>
+     </div>
+     <a className="primary" href="/admin/prayer-revisions">Open prayer schedule review</a>
+    </section>
+    {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
+    {!data?<section className="admin-card">{error?"Check your account permissions and connection.":"Loading administrative data…"}</section>:<>
+     <section className="admin-kpi-grid" aria-label="Operating overview">
+      {Object.entries(data.counts).map(([key,value])=><div className="admin-kpi-card" key={key}>
+       <p className="admin-kpi-label">{key.replace(/([A-Z])/g," $1")}</p>
+       <strong className="admin-kpi-value">{value.toLocaleString()}</strong>
+       <p className="admin-kpi-sub">Verified records</p>
+      </div>)}
+     </section>
+     <section className="admin-workspace-grid">
+      <div className="admin-card">
+       <div className="admin-card-head"><h2>Create &amp; publish</h2><p>Drafts remain hidden until published.</p></div>
+       <div className="admin-pill-tabs" role="group" aria-label="Content type">
+        {(Object.keys(names) as Kind[]).map(k=><button key={k} type="button" className={"admin-pill-tab"+(kind===k?" active":"")} onClick={()=>{setKind(k);setForm({});setPublished(false);setWaitlistEnabled(false);setAccessibilityFeatures([])}}>{names[k]}</button>)}
+       </div>
+       {data.role!=="admin"?<p className="notice">Your staff role is read-only in this workspace.</p>:<div className="form">
+        <div className="admin-form-grid">
+         {fields[kind].map(f=>{
+          const full=f.type==="textarea"||f.key==="title"||f.key==="location"||f.key==="projectId";
+          return <div className={"field"+(full?" field-full":"")} key={f.key}><label htmlFor={f.key}>{f.label}</label>{f.key==="venueId"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Unassigned venue</option>{data.venues.map(v=><option key={v.id} value={v.id}>{v.name} ({v.timeZone})</option>)}</select>
+          :f.key==="category"||f.key==="audience"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Not specified</option>{(f.key==="category"?["lecture","workshop","community_meal","youth","service","other"]:["everyone","adults","families","youth","children","women","men"]).map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select>
+          :f.key==="projectId"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Select project</option>{data.construction.map(p=><option key={p.id} value={p.id}>{p.title} · {p.status}</option>)}</select>:f.type==="textarea"?<textarea id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>:<input id={f.key} type={f.type||"text"} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>}</div>;
+         })}
+        </div>
+        {kind==="event"?<fieldset className="field" style={{border:"1px solid #d7eaf8",borderRadius:14,padding:14}}><legend className="small" style={{fontWeight:700,padding:"0 6px"}}>Verified accessibility accommodations (only check confirmed features)</legend>
+         <div className="actions">{([["step_free","Step-free access"],["hearing_support","Hearing support"],["quiet_space","Quiet space"]] as const).map(([id,label])=><label key={id} className="admin-check-row"><input type="checkbox" checked={accessibilityFeatures.includes(id)} onChange={e=>setAccessibilityFeatures(current=>e.target.checked?[...current,id]:current.filter(x=>x!==id))}/>{label}</label>)}</div>
+         <p className="small" style={{marginBottom:0}}>If unknown, leave unchecked. Do not imply that every venue is accessible.</p>
+        </fieldset>:null}
+        {kind==="event"?<div className="field"><label className="admin-check-row"><input type="checkbox" checked={waitlistEnabled}
+         onChange={e=>setWaitlistEnabled(e.target.checked)}/> Allow a waitlist when confirmed places are full</label>
+         <p className="small" style={{marginBottom:0}}>Waitlisted members are not confirmed. When a confirmed attendee cancels, the earliest waitlisted member gets that place.</p>
+        </div>:null}
+        <div className="admin-form-footer">
+         <label className="admin-check-row"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Publish for community</label>
+         <button className="primary" onClick={()=>void submit()} disabled={busy}>{busy?"Saving…":"Save "+names[kind]}</button>
+        </div>
+       </div>}
+      </div>
+      <div className="admin-card">
+       <div className="admin-card-head"><h2>Current operations</h2><p>Live schedules &amp; review queues.</p></div>
+       <div className="admin-ops-section">
+        <h3>Salah schedules</h3>
+        {data.prayers.length?data.prayers.slice(0,6).map(p=><div className="admin-ops-row" key={p.id}><span>{p.localDate} · Fajr {p.fajr}</span><span className="pill">{p.published?"Published":"Draft"}</span></div>):<p className="small" style={{marginBottom:0}}>No prayer schedules entered yet.</p>}
+       </div>
+       <div className="admin-ops-section">
+        <h3>Announcements</h3>
+        {data.announcements.length?data.announcements.slice(0,6).map(p=><div className="admin-ops-row" key={p.id}><span>{p.title}</span><span className="pill">{p.status}</span></div>):<p className="small" style={{marginBottom:0}}>No announcements yet.</p>}
+       </div>
+       <div className="admin-ops-section">
+        <h3>Volunteer review / مراجعة التطوع</h3>
+        <div className="field"><label>Status / الحالة<select value={reviewStatus} disabled={busy} onChange={e=>changeReviewStatus(e.target.value)}><option value="all">All / الكل</option><option value="submitted">Awaiting review / بانتظار المراجعة</option><option value="approved">Approved / مقبول</option><option value="declined">Declined / مرفوض</option><option value="withdrawn">Withdrawn / مسحوب</option></select></label></div>
+        {data.applications.length?data.applications.map(a=><div key={a.id} className="admin-review-card"><strong>{a.user.firstName} {a.user.lastName}</strong><p className="small" style={{margin:"4px 0 0"}}>{a.opportunity.title} · {a.status==="approved"?"Approved / مقبول":a.status==="declined"?"Declined / مرفوض":a.status==="withdrawn"?"Withdrawn / مسحوب":"Awaiting review / بانتظار المراجعة"}</p>
+         {a.decisionReason&&<p className="small" style={{margin:"6px 0 0"}}>Decision reason / سبب القرار: {a.decisionReason}</p>}
+         {a.reviewedAt&&<p className="small" style={{margin:"4px 0 0"}}>Reviewed / تمت المراجعة: <time dateTime={a.reviewedAt}>{new Date(a.reviewedAt).toISOString()} UTC</time> · {a.reviewedById}</p>}
+         {a.status==="submitted"&&data.role==="admin"&&<><label className="small" style={{display:"block",marginTop:8,fontWeight:650}}>Decision reason (required, 5–1000 characters) / سبب القرار (مطلوب)<textarea minLength={5} maxLength={1000} required value={reviewReasons[a.id]||""} onChange={e=>setReviewReasons(old=>({...old,[a.id]:e.target.value}))}/></label><div className="actions" style={{marginTop:8}}><button className="secondary" disabled={busy||reviewLoading||data.applicationPage.status!==reviewStatus||(reviewReasons[a.id]||"").trim().length<5} onClick={()=>void decide(a.id,"approved")}>Approve / قبول</button><button className="secondary" disabled={busy||reviewLoading||data.applicationPage.status!==reviewStatus||(reviewReasons[a.id]||"").trim().length<5} onClick={()=>void decide(a.id,"declined")}>Decline / رفض</button></div></>}
+        </div>):<p className="small" style={{margin:"8px 0 0"}}>{reviewLoading?"Loading applications / جارٍ تحميل الطلبات":"No matching applications / لا توجد طلبات مطابقة."}</p>}
+        {data.applicationPage.nextCursor&&data.applicationPage.status===reviewStatus&&<button disabled={busy||reviewLoading} className="secondary" style={{marginTop:10}} onClick={()=>void moreApplications()}>Load more applications / عرض المزيد من الطلبات</button>}
+       </div>
+      </div>
+     </section>
+    </>}
+    <footer className="footer">Every publication and decision must match the mosque&apos;s policies. Payments, verification and migration gates must pass before production release.</footer>
+   </main>
+  </div>
+ </div>;
 }
