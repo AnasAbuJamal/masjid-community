@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import {Pressable,Text,View} from "react-native";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 import {router} from "expo-router";
-import {T,minimumTouchTarget} from "./theme";
+import {G,minimumTouchTarget,webGlass} from "./theme";
 import {useLanguage} from "./i18n";
 import {nextPublishedPrayer,type PrayerName} from "./nextPrayer";
 import {publishedPrayerDayLabel} from "./prayer-civil-day";
@@ -113,74 +113,75 @@ export function PrayerClockBox({
  const isNext=upcoming?.name===activeKey;
 
  return <View style={{
-  backgroundColor:T.clockBg,
-  borderRadius:24,
+  backgroundColor:G.fillDark,
+  borderRadius:28,
   borderWidth:1,
-  borderColor:T.clockBorder,
-  padding:18,
-  gap:16,
-  shadowColor:"#071625",
-  shadowOpacity:0.18,
-  shadowOffset:{width:0,height:10},
-  shadowRadius:22,
-  elevation:5,
+  borderColor:G.borderBright,
+  padding:17,
+  gap:14,
+  shadowColor:"#17102E",
+  shadowOpacity:0.32,
+  shadowOffset:{width:0,height:14},
+  shadowRadius:28,
+  elevation:6,
+  ...(webGlass(30) as object),
  }}>
-  {/* Top header: Mosque + live venue clock */}
+  {/* Top header: Venue + live mosque clock */}
   <View style={{flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
    <View style={{flex:1,gap:2}}>
-    <Text style={{color:T.clockAccent,fontSize:11,fontWeight:"800",letterSpacing:1.6,textAlign:isRTL?"right":"left"}}>
+    <Text style={{color:G.accent,fontSize:11,fontWeight:"700",letterSpacing:1.4,textAlign:isRTL?"right":"left"}}>
      {(venueName||organizationName||t("salah.mosque")).toUpperCase()}
     </Text>
-    <Text style={{color:"#A9C6DF",fontSize:12,textAlign:isRTL?"right":"left"}}>
+    <Text style={{color:G.textSoft,fontSize:12,textAlign:isRTL?"right":"left"}}>
      {dateLabel||timeZone||t("salah.local")}
     </Text>
    </View>
-   <View style={{backgroundColor:T.clockSurface,borderWidth:1,borderColor:T.clockBorder,borderRadius:12,paddingHorizontal:11,paddingVertical:7,alignItems:"flex-end"}}>
-    <Text style={{color:"#9EC2E0",fontSize:10,fontWeight:"700",letterSpacing:0.6}}>{t("clock.liveTime")}</Text>
-    <Text style={{color:"#FFFFFF",fontSize:15,fontWeight:"800",fontVariant:["tabular-nums"],writingDirection:"ltr"}}>{liveClock}</Text>
+   <View style={{backgroundColor:G.fill,borderWidth:1,borderColor:G.border,borderRadius:14,paddingHorizontal:12,paddingVertical:6,alignItems:isRTL?"flex-start":"flex-end"}}>
+    <Text style={{color:G.textMuted,fontSize:10,fontWeight:"600"}}>{t("clock.liveTime")}</Text>
+    <Text style={{color:"#FFFFFF",fontSize:14,fontWeight:"700",fontVariant:["tabular-nums"],writingDirection:"ltr"}}>{liveClock}</Text>
    </View>
   </View>
 
-  {/* Featured interactive clock display box */}
-  <View style={{backgroundColor:T.clockSurface,borderRadius:18,borderWidth:1,borderColor:T.clockBorder,padding:16,gap:14}}>
-   <View style={{flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
-    <View style={{gap:3}}>
-     <Text style={{color:"#9EC2E0",fontSize:11,fontWeight:"700",letterSpacing:1.1,textAlign:isRTL?"right":"left"}}>
+  {/* Featured interactive frosted clock readout */}
+  <View style={{backgroundColor:G.fillSoft,borderRadius:22,borderWidth:1,borderColor:G.border,padding:15,gap:12}}>
+   <View style={{flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+    <View style={{gap:2}}>
+     <Text style={{color:G.textMuted,fontSize:10,fontWeight:"700",letterSpacing:1.2,textAlign:isRTL?"right":"left"}}>
       {isNext?t("clock.nextPrayer").toUpperCase():t("clock.selectedSalah").toUpperCase()}
      </Text>
-     <Text style={{color:"#FFFFFF",fontSize:26,fontWeight:"800",letterSpacing:-0.5,textAlign:isRTL?"right":"left"}}>
+     <Text style={{color:"#FFFFFF",fontSize:28,fontWeight:"700",letterSpacing:-0.6,textAlign:isRTL?"right":"left"}}>
       {names[activeKey]}
      </Text>
     </View>
-    {countdown?<View style={{backgroundColor:"rgba(229,185,107,0.16)",borderWidth:1,borderColor:T.clockAccent,borderRadius:99,paddingHorizontal:12,paddingVertical:6}}>
-     <Text style={{color:T.clockAccent,fontSize:12,fontWeight:"800",fontVariant:["tabular-nums"]}}>
+    {countdown?<View style={{backgroundColor:"rgba(245,213,198,0.22)",borderWidth:1,borderColor:G.accent,borderRadius:99,paddingHorizontal:12,paddingVertical:6}}>
+     <Text style={{color:G.accent,fontSize:12,fontWeight:"700",fontVariant:["tabular-nums"]}}>
       {t("clock.countdownPrefix")} {countdown}
      </Text>
-    </View>:!prayer?<View style={{backgroundColor:"rgba(255,255,255,0.08)",borderRadius:99,paddingHorizontal:11,paddingVertical:5}}>
-     <Text style={{color:"#CFE3F5",fontSize:11,fontWeight:"700"}}>{t("clock.awaitingSchedule")}</Text>
+    </View>:!prayer?<View style={{backgroundColor:G.fillSoft,borderWidth:1,borderColor:G.border,borderRadius:99,paddingHorizontal:11,paddingVertical:5}}>
+     <Text style={{color:G.textSoft,fontSize:11,fontWeight:"600"}}>{t("clock.awaitingSchedule")}</Text>
     </View>:null}
    </View>
 
-   {/* Adhan & Iqamah contrasted side-by-side boxes */}
+   {/* Adhan & Iqamah translucent side-by-side glass boxes */}
    <View style={{flexDirection:isRTL?"row-reverse":"row",gap:10}}>
-    <View style={{flex:1,backgroundColor:T.clockBg,borderRadius:14,borderWidth:1,borderColor:T.clockBorder,padding:12,gap:3}}>
-     <Text style={{color:"#9EC2E0",fontSize:11,fontWeight:"700",textAlign:isRTL?"right":"left"}}>{t("clock.adhan")}</Text>
-     <Text style={{color:"#FFFFFF",fontSize:24,fontWeight:"800",fontVariant:["tabular-nums"],writingDirection:"ltr",textAlign:isRTL?"right":"left"}}>
+    <View style={{flex:1,backgroundColor:"rgba(255,255,255,0.12)",borderRadius:16,borderWidth:1,borderColor:G.border,padding:12,gap:2}}>
+     <Text style={{color:G.textMuted,fontSize:11,fontWeight:"600",textAlign:isRTL?"right":"left"}}>{t("clock.adhan")}</Text>
+     <Text style={{color:"#FFFFFF",fontSize:22,fontWeight:"700",fontVariant:["tabular-nums"],writingDirection:"ltr",textAlign:isRTL?"right":"left"}}>
       {adhanTime||"—"}
      </Text>
     </View>
-    {activeKey!=="sunrise"?<View style={{flex:1,backgroundColor:T.clockBg,borderRadius:14,borderWidth:1,borderColor:T.clockBorder,padding:12,gap:3}}>
-     <Text style={{color:"#9EC2E0",fontSize:11,fontWeight:"700",textAlign:isRTL?"right":"left"}}>{t("clock.iqamah")}</Text>
-     <Text style={{color:iqamahTime?T.clockAccent:"#FFFFFF",fontSize:24,fontWeight:"800",fontVariant:["tabular-nums"],writingDirection:"ltr",textAlign:isRTL?"right":"left"}}>
+    {activeKey!=="sunrise"?<View style={{flex:1,backgroundColor:"rgba(255,255,255,0.12)",borderRadius:16,borderWidth:1,borderColor:G.border,padding:12,gap:2}}>
+     <Text style={{color:G.textMuted,fontSize:11,fontWeight:"600",textAlign:isRTL?"right":"left"}}>{t("clock.iqamah")}</Text>
+     <Text style={{color:iqamahTime?G.accent:"#FFFFFF",fontSize:22,fontWeight:"700",fontVariant:["tabular-nums"],writingDirection:"ltr",textAlign:isRTL?"right":"left"}}>
       {iqamahTime||"—"}
      </Text>
     </View>:null}
    </View>
   </View>
 
-  {/* Interactive 5-Salah switcher pills */}
+  {/* Interactive 5-Salah frosted squircle switcher */}
   <View style={{gap:8}}>
-   <Text style={{color:"#9EC2E0",fontSize:11,fontWeight:"600",textAlign:isRTL?"right":"left"}}>{t("clock.tapToInspect")}</Text>
+   <Text style={{color:G.textMuted,fontSize:11,fontWeight:"500",textAlign:isRTL?"right":"left"}}>{t("clock.tapToInspect")}</Text>
    <View style={{flexDirection:isRTL?"row-reverse":"row",gap:6}}>
     {SALAH_KEYS.map(key=>{
      const selected=activeKey===key;
@@ -198,19 +199,19 @@ export function PrayerClockBox({
        minHeight:minimumTouchTarget,
        paddingVertical:9,
        paddingHorizontal:4,
-       borderRadius:14,
+       borderRadius:16,
        alignItems:"center",
        justifyContent:"center",
-       gap:3,
-       backgroundColor:selected?"#FFFFFF":T.clockSurface,
-       borderWidth:1.5,
-       borderColor:selected?"#FFFFFF":nextMark?T.clockAccent:T.clockBorder,
+       gap:2,
+       backgroundColor:selected?"rgba(255,255,255,0.92)":G.fillSoft,
+       borderWidth:1,
+       borderColor:selected?"#FFFFFF":nextMark?G.accent:G.border,
        opacity:pressed?0.8:1,
       })}>
-      <Text style={{fontSize:11,fontWeight:"800",color:selected?T.clockBg:nextMark?T.clockAccent:"#DCEBFA"}} numberOfLines={1}>
+      <Text style={{fontSize:10,fontWeight:"700",color:selected?G.inkOnPearl:nextMark?G.accent:G.textSoft}} numberOfLines={1}>
        {names[key]}
       </Text>
-      <Text style={{fontSize:12,fontWeight:"700",color:selected?T.deep:"#FFFFFF",fontVariant:["tabular-nums"],writingDirection:"ltr"}} numberOfLines={1}>
+      <Text style={{fontSize:11,fontWeight:"700",color:selected?"#4B3E78":"#FFFFFF",fontVariant:["tabular-nums"],writingDirection:"ltr"}} numberOfLines={1}>
        {timeVal}
       </Text>
      </Pressable>;
@@ -218,7 +219,7 @@ export function PrayerClockBox({
    </View>
   </View>
 
-  {/* Quick action footer inside Clock Box */}
+  {/* Footer actions inside glass clock widget */}
   {showFullScheduleAction?<View style={{flexDirection:isRTL?"row-reverse":"row",gap:8}}>
    <Pressable
     accessible
@@ -226,12 +227,12 @@ export function PrayerClockBox({
     accessibilityLabel={t("clock.fullSchedule")}
     onPress={()=>router.push("/salah")}
     style={({pressed})=>({
-     flex:1,minHeight:44,borderRadius:12,backgroundColor:"#FFFFFF",
-     flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"center",gap:8,paddingHorizontal:12,
+     flex:1,minHeight:44,borderRadius:16,backgroundColor:"rgba(255,255,255,0.90)",
+     flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"center",gap:7,paddingHorizontal:12,
      opacity:pressed?0.85:1,
     })}>
-    <MaterialCommunityIcons name="clock-outline" size={18} color={T.clockBg}/>
-    <Text style={{color:T.clockBg,fontSize:13,fontWeight:"800"}}>{t("clock.fullSchedule")}</Text>
+    <MaterialCommunityIcons name="clock-outline" size={17} color={G.inkOnPearl}/>
+    <Text style={{color:G.inkOnPearl,fontSize:13,fontWeight:"700"}}>{t("clock.fullSchedule")}</Text>
    </Pressable>
    <Pressable
     accessible
@@ -239,12 +240,12 @@ export function PrayerClockBox({
     accessibilityLabel={t("salah.qibla")}
     onPress={()=>router.push("/qibla")}
     style={({pressed})=>({
-     minHeight:44,borderRadius:12,backgroundColor:T.clockSurface,borderWidth:1,borderColor:T.clockBorder,
+     minHeight:44,borderRadius:16,backgroundColor:G.fill,borderWidth:1,borderColor:G.border,
      flexDirection:isRTL?"row-reverse":"row",alignItems:"center",justifyContent:"center",gap:6,paddingHorizontal:14,
      opacity:pressed?0.8:1,
     })}>
-    <MaterialCommunityIcons name="compass-outline" size={18} color={T.clockAccent}/>
-    <Text style={{color:"#FFFFFF",fontSize:13,fontWeight:"700"}}>{t("salah.qibla").split(" ").pop()}</Text>
+    <MaterialCommunityIcons name="compass-outline" size={17} color={G.accent}/>
+    <Text style={{color:"#FFFFFF",fontSize:13,fontWeight:"600"}}>{t("salah.qibla").split(" ").pop()}</Text>
    </Pressable>
   </View>:null}
  </View>;

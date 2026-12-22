@@ -33,7 +33,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!_expo/|assets/|icons/|manifest\\.json$|sw\\.js$|register-sw\\.js$|favicon\\.ico$).*)",
+      "source": "/((?!_expo/|assets/|icons/|images/|dusk-theme\\.css$|manifest\\.json$|sw\\.js$|register-sw\\.js$|favicon\\.ico$).*)",
       "destination": "/index.html"
     }
   ]

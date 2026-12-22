@@ -77,11 +77,11 @@ export default function Profile(){
  return <Shell>
  <Head eyebrow={t("profile.eyebrow")} title={user?(language==="ar"?"مرحبًا، "+user.firstName:"Welcome, "+user.firstName+"."):t("profile.guest")} subtitle={user?t("profile.member"):t("profile.subtitle")}/>
  {!user?<Card style={{gap:15}}>
- {sessionExpired?<Text accessibilityRole="alert" style={{color:T.danger}}>
+ {sessionExpired?<Text accessibilityRole="alert" style={{color:"#FFD4C6"}}>
   {t("profile.sessionExpired")}
  </Text>:null}
  <Text style={[S.headline,{textAlign:isRTL?"right":"left"}]}>{t("profile.connect")}</Text><Text style={[S.bodyText,{textAlign:isRTL?"right":"left"}]}>{t("profile.guestHelp")}</Text><Action label={t("profile.login")} icon="account-circle-outline" onPress={()=>router.push("/auth")}/></Card>:
- <><Card style={{gap:9}}><View style={S.row}><Text style={S.label}>{user.firstName} {user.lastName}</Text><Text style={S.muted}>{user.role}</Text></View><Text style={S.muted}>{user.email}</Text><Text style={{fontWeight:"800",color:user.isVerified?T.success:T.danger}}>{user.isVerified?t("common.verified"):t("common.unverified")}</Text>
+ <><Card style={{gap:9}}><View style={S.row}><Text style={S.label}>{user.firstName} {user.lastName}</Text><Text style={S.muted}>{user.role}</Text></View><Text style={S.muted}>{user.email}</Text><Text style={{fontWeight:"800",color:user.isVerified?"#B4F5D8":"#FFD4C6"}}>{user.isVerified?t("common.verified"):t("common.unverified")}</Text>
  {!user.isVerified?<Action secondary label={t("profile.refreshVerification")} onPress={()=>void refreshUser()}/>:null}</Card>
  {result.data?.organization?.name?<Text style={S.muted}>{result.data.organization.name}</Text>:null}
  <Feedback loading={result.loading} error={result.error} empty={false} refresh={result.refresh}/>
@@ -118,8 +118,8 @@ export default function Profile(){
  {result.data?.bookings?.length?<View style={S.section}><Text style={S.headline}>{t("profile.bookings")}</Text>{result.data.bookings.map(b=><Card key={b.id}><Text style={S.label}>{b.resource.title}</Text><Text style={S.muted}>{upcomingWhen(b.startAt)} · {t(profileStatusLabelKey("booking",b.status))}</Text></Card>)}</View>:null}
  {result.data?.volunteerApplications?.length?<View style={S.section}><Text style={S.headline}>{t("profile.volunteer")}</Text>{result.data.volunteerApplications.map(v=><Card key={v.id}><Text style={S.label}>{v.opportunity.title}</Text><Text style={[S.muted,{textAlign:isRTL?"right":"left"}]}>{t(profileStatusLabelKey("application",v.status))}</Text></Card>)}</View>:null}
  {result.data?.jobApplications?.length?<View style={S.section}><Text style={S.headline}>{t("profile.jobs")}</Text>{result.data.jobApplications.map(j=><Card key={j.id}><Text style={S.label}>{j.job.title}</Text><Text style={[S.muted,{textAlign:isRTL?"right":"left"}]}>{t(profileStatusLabelKey("application",j.status))}</Text></Card>)}</View>:null}
- {error?<Text accessibilityRole="alert" style={{color:T.danger}}>{error}</Text>:null}
- {notice?<Text accessibilityLiveRegion="polite" style={{color:T.success}}>{notice}</Text>:null}
+ {error?<Text accessibilityRole="alert" style={{color:"#FFD4C6"}}>{error}</Text>:null}
+ {notice?<Text accessibilityLiveRegion="polite" style={{color:"#B4F5D8"}}>{notice}</Text>:null}
  <View style={S.section}><Text style={S.headline}>{t("profile.account")}</Text>
  {!pilotAllowed&&user?.isVerified?<Text style={[S.muted,{textAlign:isRTL?"right":"left"}]}>{t("profile.pilotLimit")}</Text>:null}
  {user.mfaRequired?<PressRow icon="shield-key-outline" title={t("profile.mfaTitle")} subtitle={t("profile.mfaSubtitle")} onPress={()=>router.push("/mfa")}/>:null}

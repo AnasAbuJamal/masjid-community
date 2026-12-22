@@ -1,8 +1,8 @@
 import React,{useState} from "react";
-import {Pressable,Text,View} from "react-native";
+import {Image,Pressable,Text,View} from "react-native";
 import {router} from "expo-router";
 import {Action,Card,Feedback,Head,PressRow,Shell} from "../../src/ui";
-import {S,T,minimumTouchTarget} from "../../src/theme";
+import {G,S,minimumTouchTarget,webGlass} from "../../src/theme";
 import {useLanguage} from "../../src/i18n";
 import {useResource} from "../../src/useResource";
 import {useSession} from "../../src/session";
@@ -46,10 +46,13 @@ export default function Salah(){
 
  return <Shell>
   <Head eyebrow={t("salah.eyebrow")} title={t("salah.title")} subtitle={t("salah.subtitle")}/>
+  <View style={{borderRadius:26,overflow:"hidden",borderWidth:1,borderColor:G.borderBright,...(webGlass(20) as object)}}>
+   <Image source={{uri:"/images/prayer-hall.png"}} accessibilityLabel="Twilight mosque prayer hall" style={{width:"100%",height:142}} resizeMode="cover"/>
+  </View>
   {data?.emergency?<VenueEmergencyAlert notice={data.emergency}
    venueName={data.venue?.name} onRefresh={()=>void refresh()}/>:null}
 
-  {/* Live interactive Prayer Clock Box always visible at top */}
+  {/* Live interactive frosted glass Prayer Clock Box */}
   <PrayerClockBox
    venueName={data?.venue?.name}
    timeZone={data?.venue?.timeZone}
@@ -62,7 +65,7 @@ export default function Salah(){
   <Feedback loading={loading||!ready} error={error} empty={ready&&!day} refresh={refresh}/>
 
   {day?<Card style={{gap:10}}>
-   <View style={[S.row,{marginBottom:4,paddingBottom:10,borderBottomWidth:1,borderBottomColor:T.line,flexDirection:isRTL?"row-reverse":"row"}]}>
+   <View style={[S.row,{marginBottom:4,paddingBottom:10,borderBottomWidth:1,borderBottomColor:G.border,flexDirection:isRTL?"row-reverse":"row"}]}>
     <Text style={S.label}>{publishedPrayerDayLabel(day.localDate,language)??t("salah.dateUnavailable")}</Text>
     <Text style={S.muted}>{t("salah.adhan")}</Text>
    </View>
@@ -83,18 +86,17 @@ export default function Salah(){
        minHeight:minimumTouchTarget,
        paddingVertical:12,
        paddingHorizontal:14,
-       borderRadius:14,
-       backgroundColor:active?T.ice:T.soft,
-       borderWidth:active?1.5:1,
-       borderColor:active?T.blue:T.line,
-       opacity:pressed?0.8:1,
-       gap:6,
+       borderRadius:18,
+       backgroundColor:active?"rgba(255,255,255,0.92)":G.fillSoft,
+       borderWidth:1,
+       borderColor:active?"#FFFFFF":G.border,
+       opacity:pressed?0.82:1,
       })}>
       <View style={[S.row,{flexDirection:isRTL?"row-reverse":"row"}]}>
-       <Text style={[S.label,{fontSize:16,color:active?T.deep:T.ink,textAlign:isRTL?"right":"left"}]}>{name}</Text>
+       <Text style={[S.label,{fontSize:16,color:active?G.inkOnPearl:"#FFFFFF",textAlign:isRTL?"right":"left"}]}>{name}</Text>
        <View style={{alignItems:isRTL?"flex-start":"flex-end"}}>
-        <Text style={[S.value,{fontSize:20,color:active?T.deep:T.ink,writingDirection:"ltr"}]}>{adhan}</Text>
-        {iqamah?<Text style={[S.muted,{fontWeight:"700",color:active?T.deep:T.muted}]}>{t("salah.iqamah")} {iqamah}</Text>:null}
+        <Text style={[S.value,{fontSize:20,color:active?G.inkOnPearl:"#FFFFFF",writingDirection:"ltr"}]}>{adhan}</Text>
+        {iqamah?<Text style={[S.muted,{fontWeight:"700",color:active?"#4B3E78":G.accent}]}>{t("salah.iqamah")} {iqamah}</Text>:null}
        </View>
       </View>
      </Pressable>;
@@ -105,11 +107,11 @@ export default function Salah(){
    </Text>
   </Card>:null}
 
-  {data?.jummah?.length?<Card style={{gap:8,backgroundColor:T.card}}>
+  {data?.jummah?.length?<Card style={{gap:8}}>
    <Text style={[S.headline,{textAlign:isRTL?"right":"left"}]}>{t("salah.jummah")}</Text>
    <View style={{gap:8}}>
-    {data.jummah.map(j=><View key={j.id} style={{padding:12,borderRadius:12,backgroundColor:T.soft,borderWidth:1,borderColor:T.line}}>
-     <Text style={[S.bodyText,{color:T.ink,fontWeight:"600",textAlign:isRTL?"right":"left"}]}>
+    {data.jummah.map(j=><View key={j.id} style={{padding:12,borderRadius:14,backgroundColor:G.fillSoft,borderWidth:1,borderColor:G.border}}>
+     <Text style={[S.bodyText,{color:"#FFFFFF",fontWeight:"600",textAlign:isRTL?"right":"left"}]}>
       {t("salah.session")} {j.ordinal} · {t("salah.iqamah")} {j.iqamahAt}
       {j.khutbahAt?" · "+t("salah.khutbah")+" "+j.khutbahAt:""}
      </Text>
@@ -117,7 +119,7 @@ export default function Salah(){
    </View>
   </Card>:null}
 
-  <View style={[S.section,{paddingTop:6,borderTopWidth:1,borderTopColor:T.line}]}>
+  <View style={S.section}>
    <PressRow icon="compass-outline" title={t("salah.qibla")}
     subtitle={t("salah.qiblaSubtitle")} onPress={()=>router.push("/qibla")}/>
    <PressRow icon="moon-waning-crescent" title={t("salah.faith")}

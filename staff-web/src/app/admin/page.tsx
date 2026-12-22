@@ -223,7 +223,7 @@ export default function Admin(){
           :f.key==="projectId"?<select id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}><option value="">Select project</option>{data.construction.map(p=><option key={p.id} value={p.id}>{p.title} · {p.status}</option>)}</select>:f.type==="textarea"?<textarea id={f.key} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>:<input id={f.key} type={f.type||"text"} value={form[f.key]||""} onChange={e=>set(f.key,e.target.value)}/>}</div>;
          })}
         </div>
-        {kind==="event"?<fieldset className="field" style={{border:"1px solid #d7eaf8",borderRadius:14,padding:14}}><legend className="small" style={{fontWeight:700,padding:"0 6px"}}>Verified accessibility accommodations (only check confirmed features)</legend>
+        {kind==="event"?<fieldset className="field" style={{border:"1px solid rgba(255,255,255,0.28)",borderRadius:14,padding:14}}><legend className="small" style={{fontWeight:700,padding:"0 6px"}}>Verified accessibility accommodations (only check confirmed features)</legend>
          <div className="actions">{([["step_free","Step-free access"],["hearing_support","Hearing support"],["quiet_space","Quiet space"]] as const).map(([id,label])=><label key={id} className="admin-check-row"><input type="checkbox" checked={accessibilityFeatures.includes(id)} onChange={e=>setAccessibilityFeatures(current=>e.target.checked?[...current,id]:current.filter(x=>x!==id))}/>{label}</label>)}</div>
          <p className="small" style={{marginBottom:0}}>If unknown, leave unchecked. Do not imply that every venue is accessible.</p>
         </fieldset>:null}

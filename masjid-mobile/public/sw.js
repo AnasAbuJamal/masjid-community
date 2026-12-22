@@ -1,6 +1,9 @@
-const STATIC_CACHE = "sila-mobile-static-v1";
+const STATIC_CACHE = "sila-mobile-static-v2";
 const PRECACHE_URLS = [
   "/manifest.json",
+  "/dusk-theme.css",
+  "/images/dusk-bg.jpg",
+  "/images/crescent-orb.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
@@ -47,6 +50,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/_expo/static/") ||
     url.pathname.startsWith("/assets/") ||
     url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/images/") ||
+    url.pathname === "/dusk-theme.css" ||
     url.pathname === "/manifest.json";
   if (!isStaticAsset) return;
 

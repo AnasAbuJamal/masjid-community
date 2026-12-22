@@ -46,8 +46,14 @@ export function StaffLoginForm({ privatePortal = false }: { privatePortal?: bool
   return (
     <main className="auth-shell">
       <section className="panel narrow">
-        <div className="brand">
-          <span className="mark">✧</span>
+        <div className="brand" style={{ gap: 14 }}>
+          <img
+            src="/images/crescent-orb.png"
+            width={48}
+            height={48}
+            alt=""
+            style={{ width: 48, height: 48, borderRadius: 15, border: "1px solid rgba(255,255,255,0.45)" }}
+          />
           <span>Masjid Community</span>
         </div>
         <div className="section">

@@ -1,0 +1,41 @@
+html, body {
+  background-color: #4f486d;
+  color: #ffffff;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(206, 194, 240, 0.22) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 78%, rgba(242, 198, 190, 0.24) 0%, transparent 46%),
+    url("/images/dusk-bg.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(44, 41, 72, 0.16) 0%, rgba(56, 46, 78, 0.24) 60%, rgba(36, 30, 56, 0.36) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* Smooth glass styling for React Native Web containers */
+[role="tablist"] {
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+}
+
+::selection {
+  background: rgba(243, 211, 196, 0.45);
+  color: #1c1630;
+}

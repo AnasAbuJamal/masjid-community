@@ -42,7 +42,7 @@ export default function FaithCalendar(){
    subtitle={result.data?.organization?.name||t("faith.subtitle")}/>
   <Feedback loading={result.loading} error={result.error}
    empty={!result.data?.notices?.length} refresh={result.refresh}/>
-  <Card style={{backgroundColor:T.ice,gap:8}}>
+  <Card style={{gap:8}}>
    <Text style={[S.bodyText,{textAlign:align}]}>{t("faith.confirmedPolicy")}</Text>
    {result.data?.policy?<View style={{gap:5}}>
     <Text style={[S.label,{textAlign:align}]}>{t("faith.policy")}</Text>

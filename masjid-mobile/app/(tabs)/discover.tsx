@@ -1,12 +1,12 @@
 import React from "react";
-import {Text,View} from "react-native";
+import {Image,Text,View} from "react-native";
 import {router} from "expo-router";
 import {Head,PressRow,Shell,Card,Feedback} from "../../src/ui";
 import {useSession} from "../../src/session";
 import {useResource} from "../../src/useResource";
 import {memberSurfaceScope,type MembershipSearchContext} from "../../src/searchScope";
 import {MemberScopeNotice} from "../../src/MemberScopeNotice";
-import {S,T} from "../../src/theme";
+import {G,S,webGlass} from "../../src/theme";
 import {useLanguage} from "../../src/i18n";
 type Tile={kind:string;title:string;subtitle:string;icon:React.ComponentProps<typeof import("@expo/vector-icons").MaterialCommunityIcons>["name"]};
 const categories:Tile[]=[
@@ -29,7 +29,10 @@ export default function Discover(){
  const blocked=scope==="loading"||scope==="inactive";
  const limited=scope==="limited";
  return <Shell><Head eyebrow={t("discover.eyebrow")} title={t("discover.title")} subtitle={t("discover.subtitle")}/>
- <Card style={{backgroundColor:T.ice,gap:8}}><Text style={S.overline}>{t("discover.one")}</Text><Text style={S.headline}>{t("discover.good")}</Text><Text style={S.bodyText}>{t("discover.browse")}</Text></Card>
+ <View style={{borderRadius:26,overflow:"hidden",borderWidth:1,borderColor:G.borderBright,...(webGlass(20) as object)}}>
+  <Image source={{uri:"/images/community-hall.png"}} accessibilityLabel="Twilight mosque community courtyard" style={{width:"100%",height:146}} resizeMode="cover"/>
+ </View>
+ <Card style={{gap:8}}><Text style={S.overline}>{t("discover.one")}</Text><Text style={S.headline}>{t("discover.good")}</Text><Text style={S.bodyText}>{t("discover.browse")}</Text></Card>
  {blocked?<MemberScopeNotice scope={scope} loading={context.loading} error={context.error} refresh={context.refresh}/>:null}
  {!blocked?<View style={S.section}><PressRow icon="magnify" title={t("discover.search")} subtitle={limited?"Published gatherings only":t("discover.searchSubtitle")} onPress={()=>router.push("/search")}/>
  {limited?<MemberScopeNotice scope={scope} loading={context.loading} error={context.error} refresh={context.refresh}/>:null}

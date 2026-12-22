@@ -29,7 +29,7 @@ export default function CareScreen(){
    <PressRow icon="chart-box-outline" title={t("care.transparency")} subtitle={t("care.transparencyDesc")}
     onPress={()=>router.push("/finance/transparency")}/>
   </View>
-  <Card style={{gap:12,backgroundColor:T.ice}}>
+  <Card style={{gap:12}}>
    <Text style={[S.headline,{textAlign:isRTL?"right":"left"}]}>{t("care.support")}</Text>
    <Text style={[S.bodyText,{textAlign:isRTL?"right":"left"}]}>{policy.data?.enabled?t("care.supportActiveDesc"):t("care.supportDesc")}</Text>
    {policy.data?.enabled?<PressRow icon="hand-heart-outline"
