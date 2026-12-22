@@ -41,6 +41,16 @@ body::before {
   -webkit-backdrop-filter: none !important;
 }
 
+[role="tab"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: -4px;
+  border-radius: 22px;
+}
+
 ::selection {
   background: rgba(243, 211, 196, 0.45);
   color: #1c1630;

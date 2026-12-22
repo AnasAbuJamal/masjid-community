@@ -16,9 +16,12 @@ const tabs:{name:string;title:string;icon:Icon;active:Icon}[]=[
 export default function Layout(){
  const {t,isRTL}=useLanguage();
  const titles:Record<string,string>={index:t("tabs.today"),salah:t("tabs.salah"),discover:t("tabs.gather"),school:t("tabs.learn"),care:t("tabs.care"),profile:t("tabs.you")};
- return <Tabs screenOptions={{
+ return <Tabs screenOptions={({navigation})=>({
   headerShown:false,
-  sceneStyle:{backgroundColor:"transparent"},
+  sceneStyle:{
+   backgroundColor:"transparent",
+   ...(Platform.OS==="web"?{display:navigation.isFocused()?"flex":"none"}:{}),
+  },
   tabBarActiveTintColor:"#FFFFFF",
   tabBarInactiveTintColor:"rgba(255,255,255,0.66)",
   tabBarShowLabel:true,
@@ -50,7 +53,7 @@ export default function Layout(){
    direction:isRTL?"rtl":"ltr",
    ...(webGlass(28) as object),
   },
- }}>
+ })}>
   {tabs.map(tab=><Tabs.Screen key={tab.name} name={tab.name} options={{
    title:titles[tab.name],
    tabBarIcon:({color,focused})=><View style={{

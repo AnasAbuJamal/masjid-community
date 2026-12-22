@@ -81,11 +81,13 @@ export default function HomeScreen(){
      ...(webGlass(28) as object),
     })}>
     <View style={{alignItems:"center",paddingTop:2}}>
-     <Image
-      source={{uri:"/images/crescent-orb.png"}}
-      accessibilityLabel="Sculptural glass crescent moon"
-      style={{width:96,height:96,borderRadius:24}}
-     />
+     <View style={{width:96,height:96,borderRadius:24,overflow:"hidden",borderWidth:1,borderColor:"rgba(255,255,255,0.36)",shadowColor:"#2B204A",shadowOpacity:0.28,shadowOffset:{width:0,height:8},shadowRadius:16,elevation:4}}>
+      <Image
+       source={{uri:"/images/crescent-orb.png"}}
+       accessibilityLabel="Sculptural glass crescent moon"
+       style={{width:"100%",height:"100%"}}
+      />
+     </View>
     </View>
     <View style={{flexDirection:isRTL?"row-reverse":"row",alignItems:"flex-end",justifyContent:"space-between",gap:6}}>
      <View style={{flex:1}}>
