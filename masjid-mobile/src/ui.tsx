@@ -1,19 +1,18 @@
 import React from "react";
 import {ActivityIndicator,Pressable,ScrollView,StyleProp,Text,TextInput,View,ViewStyle} from "react-native";
-import {LinearGradient} from "expo-linear-gradient";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 import {S,T} from "./theme";
 import {useLanguage} from "./i18n";
 type Icon=React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 export function Shell({children}:{children:React.ReactNode}){
- return <SafeAreaView edges={["top"]} style={S.screen}><LinearGradient colors={["#FFFFFF","#F0F9FF","#E6F3FF"]} style={{flex:1}}>
+ return <SafeAreaView edges={["top"]} style={S.screen}><View style={{flex:1,backgroundColor:T.bg}}>
   <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={S.body} showsVerticalScrollIndicator={false}>{children}</ScrollView>
- </LinearGradient></SafeAreaView>;
+ </View></SafeAreaView>;
 }
 export function Head({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle?:string}){
  const {isRTL}=useLanguage();const align=isRTL?"right":"left";
- return <View style={{gap:8,marginBottom:5}}><Text style={[S.overline,{textAlign:align}]}>{eyebrow.toUpperCase()}</Text>
+ return <View style={{gap:6,marginBottom:2}}><Text style={[S.overline,{textAlign:align}]}>{eyebrow.toUpperCase()}</Text>
  <Text accessibilityRole="header" style={[S.title,{textAlign:align}]}>{title}</Text>{subtitle?<Text style={[S.bodyText,{textAlign:align}]}>{subtitle}</Text>:null}</View>;
 }
 export function Card({children,style}:{children:React.ReactNode;style?:StyleProp<ViewStyle>}){
@@ -25,20 +24,20 @@ export function Action({label,onPress,secondary=false,disabled=false,icon,loadin
  const {isRTL}=useLanguage();
  const blocked=disabled||loading;
  const displayIcon=icon&&isRTL&&iconDirection==="semantic"?(navigationMirrors[icon]||icon):icon;
- const content=<>{loading?<ActivityIndicator accessible={false} color={secondary?T.deep:"#fff"}/>:displayIcon?<MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={displayIcon} size={20} color={secondary?T.deep:"#fff"}/>:null}
-  <Text style={{color:secondary?T.deep:"#fff",fontWeight:"800",fontSize:14,flexShrink:1,textAlign:"center"}}>{label}</Text></>;
+ const content=<>{loading?<ActivityIndicator accessible={false} color={secondary?T.deep:"#fff"}/>:displayIcon?<MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={displayIcon} size={19} color={secondary?T.deep:"#fff"}/>:null}
+  <Text style={{color:secondary?T.deep:"#fff",fontWeight:"700",fontSize:14,flexShrink:1,textAlign:"center"}}>{label}</Text></>;
  return <Pressable accessible accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:blocked,busy:loading}} onPress={onPress} disabled={blocked}
- style={({pressed})=>[S.controlTarget,{opacity:blocked ? 0.5 : pressed ? 0.82 : 1,transform:[{scale:pressed&&!blocked ? 0.99 : 1}]}]}>
-  {secondary?<View style={{minHeight:50,justifyContent:"center",alignItems:"center",flexDirection:isRTL?"row-reverse":"row",gap:10,paddingHorizontal:16,paddingVertical:12,borderRadius:16,borderColor:"#BBDCF3",borderWidth:1,backgroundColor:"#F1F9FF"}}>{content}</View>
-  :<LinearGradient colors={["#236FB8","#77BEED"]} start={{x:0,y:0}} end={{x:1,y:1}} style={{minHeight:51,borderRadius:16,alignItems:"center",justifyContent:"center",flexDirection:isRTL?"row-reverse":"row",gap:9,paddingHorizontal:17,paddingVertical:12,borderWidth:1,borderColor:"#B8E0F9"}}>{content}</LinearGradient>}
+ style={({pressed})=>[S.controlTarget,{opacity:blocked ? 0.5 : pressed ? 0.84 : 1,transform:[{scale:pressed&&!blocked ? 0.99 : 1}]}]}>
+  {secondary?<View style={{minHeight:48,justifyContent:"center",alignItems:"center",flexDirection:isRTL?"row-reverse":"row",gap:9,paddingHorizontal:16,paddingVertical:11,borderRadius:14,borderColor:T.line,borderWidth:1,backgroundColor:T.white}}>{content}</View>
+  :<View style={{minHeight:49,borderRadius:14,alignItems:"center",justifyContent:"center",flexDirection:isRTL?"row-reverse":"row",gap:9,paddingHorizontal:17,paddingVertical:11,backgroundColor:T.deep,borderWidth:1,borderColor:T.clockBorder}}>{content}</View>}
  </Pressable>;
 }
 export function PressRow({title,subtitle,icon,onPress,disabled=false,loading=false}:{title:string;subtitle?:string;icon:Icon;onPress:()=>void;disabled?:boolean;loading?:boolean}){
  const {isRTL}=useLanguage();const blocked=disabled||loading;
- return <Pressable accessible accessibilityRole="button" accessibilityLabel={[title,subtitle].filter(Boolean).join(". ")} accessibilityState={{disabled:blocked,busy:loading}} disabled={blocked} onPress={onPress} style={({pressed})=>[S.controlTarget,S.cardRow,{paddingVertical:13,flexDirection:isRTL?"row-reverse":"row",opacity:blocked ? 0.5 : pressed ? 0.62 : 1}]}>
-  <View style={{height:45,width:45,borderRadius:15,backgroundColor:T.ice,alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={icon} size={23} color={T.blue}/></View>
-  <View style={{flex:1,gap:3}}><Text style={[S.label,{textAlign:isRTL?"right":"left"}]}>{title}</Text>{subtitle?<Text style={[S.muted,{textAlign:isRTL?"right":"left"}]}>{subtitle}</Text>:null}</View>
-  {loading?<ActivityIndicator accessible={false} color={T.blue}/>:<MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={isRTL?"chevron-left":"chevron-right"} size={23} color={T.muted}/>}
+ return <Pressable accessible accessibilityRole="button" accessibilityLabel={[title,subtitle].filter(Boolean).join(". ")} accessibilityState={{disabled:blocked,busy:loading}} disabled={blocked} onPress={onPress} style={({pressed})=>[S.controlTarget,S.cardRow,{paddingVertical:13,paddingHorizontal:14,borderRadius:16,backgroundColor:T.card,borderWidth:1,borderColor:T.line,flexDirection:isRTL?"row-reverse":"row",opacity:blocked ? 0.5 : pressed ? 0.72 : 1}]}>
+  <View style={{height:42,width:42,borderRadius:12,backgroundColor:T.soft,borderWidth:1,borderColor:T.line,alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={icon} size={21} color={T.deep}/></View>
+  <View style={{flex:1,gap:2}}><Text style={[S.label,{textAlign:isRTL?"right":"left"}]}>{title}</Text>{subtitle?<Text style={[S.muted,{textAlign:isRTL?"right":"left"}]}>{subtitle}</Text>:null}</View>
+  {loading?<ActivityIndicator accessible={false} color={T.deep}/>:<MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={isRTL?"chevron-left":"chevron-right"} size={21} color={T.muted}/>}
  </Pressable>;
 }
 export function Feedback({loading,error,empty,refresh}:{loading:boolean;error:string;empty:boolean;refresh:()=>void}){

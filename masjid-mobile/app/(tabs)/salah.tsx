@@ -1,7 +1,8 @@
-import {Text,View} from "react-native";
+import React,{useState} from "react";
+import {Pressable,Text,View} from "react-native";
 import {router} from "expo-router";
 import {Action,Card,Feedback,Head,PressRow,Shell} from "../../src/ui";
-import {S,T} from "../../src/theme";
+import {S,T,minimumTouchTarget} from "../../src/theme";
 import {useLanguage} from "../../src/i18n";
 import {useResource} from "../../src/useResource";
 import {useSession} from "../../src/session";
@@ -9,6 +10,7 @@ import {useVenue} from "../../src/venue";
 import {VenuePicker} from "../../src/VenuePicker";
 import {VenueEmergencyAlert} from "../../src/VenueEmergencyAlert";
 import {useVenueSafetyRefresh} from "../../src/useVenueSafetyRefresh";
+import {PrayerClockBox,type InteractiveSalahKey} from "../../src/PrayerClockBox";
 import {scheduleRevisionTime} from "../../src/schedule-revision-time";
 import {publishedPrayerDayLabel} from "../../src/prayer-civil-day";
 
@@ -23,7 +25,7 @@ type VenueEmergency={id:string;kind:string;title:string;body:string;
 type Schedule={venue:{id:string;name:string;timeZone:string}|null;
  emergency:VenueEmergency|null;days:Day[];
  jummah:{id:string;ordinal:number;khutbahAt?:string;iqamahAt:string}[]};
-const rows:[string,keyof Day,keyof Day|undefined][]=[
+const rows:[string,InteractiveSalahKey,keyof Day|undefined][]=[
  ["Fajr","fajr","fajrIqamah"],["Sunrise","sunrise",undefined],
  ["Dhuhr","dhuhr","dhuhrIqamah"],["Asr","asr","asrIqamah"],
  ["Maghrib","maghrib","maghribIqamah"],["Isha","isha","ishaIqamah"]
@@ -33,6 +35,7 @@ export default function Salah(){
  const {t,isRTL,language}=useLanguage();
  const {user}=useSession();
  const {venue,ready}=useVenue();
+ const [selectedSalah,setSelectedSalah]=useState<InteractiveSalahKey>("fajr");
  const base=user?.isVerified?"organizations/view?resource=prayers":"public/prayers";
  const path=ready?(venue?base+(base.includes("?")?"&":"?")+
   "venueId="+encodeURIComponent(venue.id):base):null;
@@ -43,52 +46,78 @@ export default function Salah(){
 
  return <Shell>
   <Head eyebrow={t("salah.eyebrow")} title={t("salah.title")} subtitle={t("salah.subtitle")}/>
-  <Card style={{backgroundColor:"#EAF6FF"}}>
-   <Text style={S.overline}>{t("salah.mosque")}</Text>
-   <Text style={[S.headline,{marginTop:9,textAlign:isRTL?"right":"left"}]}>
-    {data?.venue?.name||t("salah.noVenue")}
-   </Text>
-   <Text style={[S.muted,{marginTop:7}]}>{data?.venue?.timeZone||t("salah.local")}</Text>
-  </Card>
-  <VenuePicker/>
-  <Feedback loading={loading||!ready} error={error} empty={ready&&!day} refresh={refresh}/>
   {data?.emergency?<VenueEmergencyAlert notice={data.emergency}
    venueName={data.venue?.name} onRefresh={()=>void refresh()}/>:null}
-  {day?<Card>
-   <View style={[S.row,{marginBottom:16,flexDirection:isRTL?"row-reverse":"row"}]}>
+
+  {/* Live interactive Prayer Clock Box always visible at top */}
+  <PrayerClockBox
+   venueName={data?.venue?.name}
+   timeZone={data?.venue?.timeZone}
+   prayer={day}
+   selectedPrayer={selectedSalah}
+   onSelectPrayer={setSelectedSalah}
+  />
+
+  <VenuePicker/>
+  <Feedback loading={loading||!ready} error={error} empty={ready&&!day} refresh={refresh}/>
+
+  {day?<Card style={{gap:10}}>
+   <View style={[S.row,{marginBottom:4,paddingBottom:10,borderBottomWidth:1,borderBottomColor:T.line,flexDirection:isRTL?"row-reverse":"row"}]}>
     <Text style={S.label}>{publishedPrayerDayLabel(day.localDate,language)??t("salah.dateUnavailable")}</Text>
     <Text style={S.muted}>{t("salah.adhan")}</Text>
    </View>
-   {rows.map(([label,key,iq],index)=>{
-    const name=t(label==="Sunrise"?"salah.sunrise":
-     label==="Fajr"?"prayer.fajr":label==="Dhuhr"?"prayer.dhuhr":
-     label==="Asr"?"prayer.asr":label==="Maghrib"?"prayer.maghrib":"prayer.isha");
-    const adhan=day[key]||"—";
-    const iqamah=iq?day[iq]:null;
-    return <View key={label} accessible
-     accessibilityLabel={name+": "+adhan+(iqamah?" · "+t("salah.iqamah")+": "+iqamah:"")}
-     style={[S.row,{paddingVertical:14,flexDirection:isRTL?"row-reverse":"row",
-      borderBottomWidth:index===rows.length-1?0:1,borderBottomColor:T.line}]}>
-     <Text style={[S.label,{fontSize:16,textAlign:isRTL?"right":"left"}]}>{name}</Text>
-     <View style={{alignItems:isRTL?"flex-start":"flex-end"}}>
-      <Text style={[S.value,{fontSize:21,writingDirection:"ltr"}]}>{adhan}</Text>
-      {iqamah?<Text style={S.muted}>{t("salah.iqamah")} {iqamah}</Text>:null}
-     </View>
-    </View>;
-   })}
-   <Text style={[S.muted,{marginTop:12,textAlign:isRTL?"right":"left"}]}>
+   <View style={{gap:8}}>
+    {rows.map(([label,key,iq])=>{
+     const name=t(label==="Sunrise"?"salah.sunrise":
+      label==="Fajr"?"prayer.fajr":label==="Dhuhr"?"prayer.dhuhr":
+      label==="Asr"?"prayer.asr":label==="Maghrib"?"prayer.maghrib":"prayer.isha");
+     const adhan=day[key]||"—";
+     const iqamah=iq?day[iq]:null;
+     const active=selectedSalah===key;
+     return <Pressable key={label} accessible
+      accessibilityRole="button"
+      accessibilityState={{selected:active}}
+      accessibilityLabel={name+": "+adhan+(iqamah?" · "+t("salah.iqamah")+": "+iqamah:"")}
+      onPress={()=>setSelectedSalah(key)}
+      style={({pressed})=>({
+       minHeight:minimumTouchTarget,
+       paddingVertical:12,
+       paddingHorizontal:14,
+       borderRadius:14,
+       backgroundColor:active?T.ice:T.soft,
+       borderWidth:active?1.5:1,
+       borderColor:active?T.blue:T.line,
+       opacity:pressed?0.8:1,
+       gap:6,
+      })}>
+      <View style={[S.row,{flexDirection:isRTL?"row-reverse":"row"}]}>
+       <Text style={[S.label,{fontSize:16,color:active?T.deep:T.ink,textAlign:isRTL?"right":"left"}]}>{name}</Text>
+       <View style={{alignItems:isRTL?"flex-start":"flex-end"}}>
+        <Text style={[S.value,{fontSize:20,color:active?T.deep:T.ink,writingDirection:"ltr"}]}>{adhan}</Text>
+        {iqamah?<Text style={[S.muted,{fontWeight:"700",color:active?T.deep:T.muted}]}>{t("salah.iqamah")} {iqamah}</Text>:null}
+       </View>
+      </View>
+     </Pressable>;
+    })}
+   </View>
+   <Text style={[S.muted,{marginTop:6,textAlign:isRTL?"right":"left"}]}>
     {t("salah.source")}: {day.source} · {t("salah.updated")}: {revision||t("salah.updateUnavailable")}
    </Text>
   </Card>:null}
-  {data?.jummah?.length?<Card>
-   <Text style={S.headline}>{t("salah.jummah")}</Text>
-   {data.jummah.map(j=><Text key={j.id}
-    style={[S.bodyText,{marginTop:9,textAlign:isRTL?"right":"left"}]}>
-    {t("salah.session")} {j.ordinal} · {t("salah.iqamah")} {j.iqamahAt}
-    {j.khutbahAt?" · "+t("salah.khutbah")+" "+j.khutbahAt:""}
-   </Text>)}
+
+  {data?.jummah?.length?<Card style={{gap:8,backgroundColor:T.card}}>
+   <Text style={[S.headline,{textAlign:isRTL?"right":"left"}]}>{t("salah.jummah")}</Text>
+   <View style={{gap:8}}>
+    {data.jummah.map(j=><View key={j.id} style={{padding:12,borderRadius:12,backgroundColor:T.soft,borderWidth:1,borderColor:T.line}}>
+     <Text style={[S.bodyText,{color:T.ink,fontWeight:"600",textAlign:isRTL?"right":"left"}]}>
+      {t("salah.session")} {j.ordinal} · {t("salah.iqamah")} {j.iqamahAt}
+      {j.khutbahAt?" · "+t("salah.khutbah")+" "+j.khutbahAt:""}
+     </Text>
+    </View>)}
+   </View>
   </Card>:null}
-  <View style={S.section}>
+
+  <View style={[S.section,{paddingTop:6,borderTopWidth:1,borderTopColor:T.line}]}>
    <PressRow icon="compass-outline" title={t("salah.qibla")}
     subtitle={t("salah.qiblaSubtitle")} onPress={()=>router.push("/qibla")}/>
    <PressRow icon="moon-waning-crescent" title={t("salah.faith")}
