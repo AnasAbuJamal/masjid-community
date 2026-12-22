@@ -33,6 +33,8 @@ jobs:
       MFA_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       STRIPE_SECRET_KEY: sk_test_ci_synthetic_no_network
       STRIPE_WEBHOOK_SECRET: whsec_ci_synthetic_no_network
+      SILA_RECURRING_GIVING_ENABLED: "true"
+      SILA_RECURRING_CI_CAPTURE: "test-only" # exact CI database + dummy key, never real provider
       # Synthetic confidentiality policy in disposable CI only. Real care
       # intake is disabled by default in all other environments.
       SILA_CARE_INTAKE_ENABLED: "true"
@@ -74,21 +76,12 @@ jobs:
           test "${GITHUB_ACTIONS:-}" = true
           test "$DATABASE_URL" = "postgresql://masjid_ci:ci_only_password@127.0.0.1:5432/masjid_ci"
           test "$SILA_RESTORE_DATABASE_URL" = "postgresql://masjid_ci:ci_only_password@127.0.0.1:5432/masjid_ci_restore"
-          if ! command -v pg_dump >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client >/dev/null
-          fi
-          # pg_dump must not be older than the PostgreSQL 16 CI service.
-          if [ "$(pg_dump --version | grep -oE '[0-9]+' | head -n 1)" -lt 16 ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client-16 >/dev/null
-          fi
-          export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=masjid_ci PGPASSWORD=ci_only_password
+          PG16=(docker run --rm -i --network host -e PGHOST=127.0.0.1 -e PGPORT=5432 -e PGUSER=masjid_ci -e PGPASSWORD=ci_only_password postgres:16-alpine)
           ARCHIVE="$(mktemp /tmp/sila-ci-restore-XXXXXXXX.dump)"
-          trap 'rm -f "$ARCHIVE"; dropdb --if-exists masjid_ci_restore >/dev/null 2>&1 || true' EXIT
-          pg_dump --format=custom --no-owner --no-acl --file="$ARCHIVE" masjid_ci
-          createdb masjid_ci_restore
-          pg_restore --single-transaction --exit-on-error --no-owner --no-acl --dbname=masjid_ci_restore "$ARCHIVE"
+          trap 'rm -f "$ARCHIVE"; "${PG16[@]}" dropdb --if-exists masjid_ci_restore >/dev/null 2>&1 || true' EXIT
+          "${PG16[@]}" pg_dump --format=custom --no-owner --no-acl masjid_ci > "$ARCHIVE"
+          "${PG16[@]}" createdb masjid_ci_restore
+          "${PG16[@]}" pg_restore --single-transaction --exit-on-error --no-owner --no-acl --dbname=masjid_ci_restore < "$ARCHIVE"
           node scripts/test-restore.mjs
           DATABASE_URL="$SILA_RESTORE_DATABASE_URL" npx prisma migrate status
       - run: npm run check
@@ -124,7 +117,9 @@ jobs:
           curl -fsS http://127.0.0.1:3000/api/v1/public/prayers > /tmp/prayers.json
           node -e "const d=require('/tmp/prayers.json');if(!Array.isArray(d.data?.days))process.exit(1);"
           node scripts/test-auth.mjs
+          node scripts/test-mfa-recovery-refresh.mjs
           node scripts/test-staff-invitations.mjs
+          node scripts/test-grant-reviews-and-devices.mjs
           node scripts/test-integrity-audit.mjs
           node scripts/test-audit-review.mjs
           node scripts/test-gather.mjs
@@ -146,6 +141,7 @@ jobs:
           node scripts/test-shift-safety.mjs
           node scripts/test-payments.mjs
           node scripts/test-payout-register.mjs
+          node scripts/test-reconciliation.mjs
           node scripts/test-public.mjs
           node scripts/test-public-search-tenant.mjs
           node scripts/test-contact-intake.mjs
@@ -157,6 +153,11 @@ jobs:
           node scripts/test-delivery.mjs
           node scripts/test-operations.mjs
           node scripts/test-support-cases.mjs
+          node scripts/test-recurring-giving.mjs
+          # This suite retains a synthetic secondary organization because its
+          # sealed export audit is append-only. Run after single-mosque payout
+          # fixtures; never weaken payout tenant mapping or delete audit chains.
+          node scripts/test-selected-privacy-export.mjs
 
       # Evidence-only screenshots of published guest pages. Uses the same
       # disposable PostgreSQL service as the smoke suite; no live data.
@@ -218,4 +219,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: npm install --no-audit --no-fund
       - run: npm test

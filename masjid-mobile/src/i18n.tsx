@@ -1,8 +1,14 @@
+import {givingWords} from "./i18n-giving";
+import {accountWords} from "./i18n-account";
+import {schoolWords} from "./i18n-school";
 import React,{createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
-import * as SecureStore from "expo-secure-store";
+import {preferencesStore as SecureStore} from "./storage";
 export type Language="en"|"ar";
 const storageKey="masjid.community.language";
 const words={
+ ...givingWords,
+ ...accountWords,
+ ...schoolWords,
  "venue.choose":{en:"Switch prayer venue",ar:"غيّر المسجد"},
  "venue.current":{en:"Selected venue",ar:"المسجد المحدد"},
  "venue.missing":{en:"Could not load venues",ar:"تعذر تحميل المساجد"},
@@ -56,6 +62,15 @@ const words={
  "home.noPrayers":{en:"No published times for today",ar:"لم تُنشر مواقيت الصلاة لهذا اليوم"},
  "home.dateUnavailable":{en:"Published prayer date unavailable",ar:"تاريخ مواقيت الصلاة المنشورة غير متاح"},
  "home.explore":{en:"Explore Salah",ar:"استكشف مواقيت الصلاة"},
+ "clock.liveTime":{en:"Mosque time",ar:"توقيت المسجد"},
+ "clock.nextPrayer":{en:"Next prayer",ar:"الصلاة القادمة"},
+ "clock.selectedSalah":{en:"Selected Salah",ar:"الصلاة المختارة"},
+ "clock.adhan":{en:"Adhan",ar:"الأذان"},
+ "clock.iqamah":{en:"Iqamah",ar:"الإقامة"},
+ "clock.tapToInspect":{en:"Tap any Salah below to inspect",ar:"اضغط على أي صلاة أدناه لعرض تفاصيلها"},
+ "clock.awaitingSchedule":{en:"Awaiting mosque schedule publication",ar:"بانتظار نشر مواقيت المسجد"},
+ "clock.fullSchedule":{en:"Full timetable & Jummah",ar:"الجدول الكامل وصلاة الجمعة"},
+ "clock.countdownPrefix":{en:"Starts in",ar:"متبقي"},
  "home.quick":{en:"Quickly get involved",ar:"شارك في مجتمعك"},
  "home.events":{en:"Community events",ar:"فعاليات المجتمع"},
  "home.eventsSubtitle":{en:"Gatherings, classes and opportunities",ar:"اللقاءات والدروس والفرص"},
@@ -474,10 +489,10 @@ const words={
  "settings.sessionError":{en:"Could not revoke that session.",ar:"تعذر إلغاء تلك الجلسة."},
  "settings.selfRevokeTitle":{en:"Sign out this device?",ar:"هل تريد تسجيل الخروج من هذا الجهاز؟"},
  "settings.selfRevokeBody":{en:"This ends your current session, clears the saved sign-in and hides private screens. You will need to sign in again.",ar:"ستنتهي جلستك الحالية ويُحذف تسجيل الدخول المحفوظ وتُخفى الشاشات الخاصة. ستحتاج إلى تسجيل الدخول مجددًا."},
- "settings.mosquePolicy":{en:"Switch only between active, verified memberships. At another mosque, approved worship schedules, venues, faith notices, gatherings and RSVPs work alongside your dashboard, inbox and email preferences. Other private features remain unavailable.",ar:"يمكنك التبديل فقط بين العضويات النشطة والموثقة. تتوفر جداول الصلاة المنشورة والمساجد والمناسبات الدينية المعتمدة والتجمعات وحجوزاتها ولوحة حسابك ورسائلك وتفضيلات البريد. الميزات الخاصة الأخرى غير متاحة بعد."},
+ "settings.mosquePolicy":{en:"Switch only between active, verified memberships. At another mosque, approved worship schedules, venues, faith notices, gatherings and RSVPs work alongside your dashboard, inbox, email preferences and your own data export with password confirmation. Other private features remain unavailable.",ar:"يمكنك التبديل فقط بين العضويات النشطة والموثقة. تتوفر جداول الصلاة المنشورة والمساجد والمناسبات الدينية المعتمدة والتجمعات وحجوزاتها ولوحة حسابك ورسائلك وتفضيلات البريد وتصدير بياناتك الخاصة بعد تأكيد كلمة المرور. الميزات الخاصة الأخرى غير متاحة بعد."},
  "settings.mosqueSwitch":{en:"Switch to this mosque",ar:"التبديل إلى هذا المسجد"},
  "settings.mosqueCurrent":{en:"Current mosque",ar:"المسجد الحالي"},
- "settings.mosqueLimited":{en:"Limited member access · worship, faith notices, gatherings and RSVPs, dashboard, inbox and preferences only.",ar:"وصول محدود للعضو · الصلاة والمناسبات الدينية والتجمعات والحجوزات ولوحة الحساب والرسائل والتفضيلات فقط."},
+ "settings.mosqueLimited":{en:"Limited member access · worship, faith notices, gatherings and RSVPs, dashboard, inbox, preferences and your own password-confirmed data export.",ar:"وصول محدود للعضو · الصلاة والمناسبات الدينية والتجمعات والحجوزات ولوحة الحساب والرسائل والتفضيلات وتصدير بياناتك الخاصة بعد تأكيد كلمة المرور."},
  "settings.mosqueSelected":{en:"Mosque switched. Private screens are loading fresh data.",ar:"تم تغيير المسجد. يجري تحميل البيانات الخاصة من جديد."},
  "settings.mosqueSwitchError":{en:"Could not switch mosques.",ar:"تعذر تغيير المسجد."},
  "settings.mosqueRevoked":{en:"The selected mosque membership is no longer active. Choose an active mosque.",ar:"عضوية المسجد المحدد لم تعد نشطة. اختر مسجدًا نشطًا."},

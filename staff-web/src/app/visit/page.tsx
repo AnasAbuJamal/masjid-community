@@ -190,7 +190,10 @@ export default async function VisitPage({ searchParams }: PageProps) {
           <a href="#prayers">{t("prayers")}</a>
           <a href="#updates">{t("updates")}</a>
           <a href="#gatherings">{t("gatherings")}</a>
-          <a className="visit-staff-link" href="/">{t("staffSignIn")}</a>
+          <a href={href("/download")}>{lang==="ar"?"تطبيق الجوال":"Mobile app"}</a>
+          {!process.env.SILA_STAFF_PORTAL_KEY?.trim() ? (
+            <a className="visit-staff-link" href="/">{t("staffSignIn")}</a>
+          ) : null}
           <span className="visit-language" aria-label={t("languageNav")}>
            <a href={changeLanguage("en")} lang="en" dir="ltr"
             aria-current={lang==="en"?"page":undefined}>English</a>
@@ -235,6 +238,48 @@ export default async function VisitPage({ searchParams }: PageProps) {
             ) : null}
             <span className="visit-place-note">{t("allTimesIn")} <bdi dir="ltr">{timeZone}</bdi>.</span>
           </div>
+        </section>
+
+        <div className="visit-photo-banner">
+          <img
+            src="/images/hero-mosque.png"
+            width={1152}
+            height={864}
+            alt={lang==="ar"?"ساحة المسجد الهادئة المضاءة بنور الصباح":"Serene sunlit limestone mosque courtyard and reflecting pool"}
+          />
+        </div>
+
+        <section className="visit-highlights" aria-label={lang==="ar"?"أبرز أقسام المسجد":"Explore the mosque"}>
+          <a className="visit-highlight-card" href="#prayers">
+            <div className="visit-highlight-thumb">
+              <img src="/images/prayer-hall.png" width={900} height={675} alt={lang==="ar"?"قاعة الصلاة المضاءة بالضوء الطبيعي":"Sunlit mosque prayer hall arches"} />
+              <span className="visit-highlight-num">01</span>
+            </div>
+            <div className="visit-highlight-body">
+              <h3>{lang==="ar"?"مواقيت الصلاة":"Prayer & Salah"}</h3>
+              <p>{lang==="ar"?"أوقات الأذان والإقامة وصلاة الجمعة المنشورة من المسجد.":"Published daily adhan, iqamah, and Friday prayer times."}</p>
+            </div>
+          </a>
+          <a className="visit-highlight-card" href="#gatherings">
+            <div className="visit-highlight-thumb">
+              <img src="/images/community-hall.png" width={900} height={675} alt={lang==="ar"?"قاعة لقاءات المجتمع في المسجد":"Welcoming modern mosque community lounge"} />
+              <span className="visit-highlight-num">02</span>
+            </div>
+            <div className="visit-highlight-body">
+              <h3>{lang==="ar"?"اللقاءات والمجتمع":"Community & Events"}</h3>
+              <p>{lang==="ar"?"فعاليات العائلات والشباب وفرص التطوع المعتمدة.":"Upcoming gatherings, circles, and volunteer opportunities."}</p>
+            </div>
+          </a>
+          <a className="visit-highlight-card" href="#learning-heading">
+            <div className="visit-highlight-thumb">
+              <img src="/images/library-school.png" width={900} height={675} alt={lang==="ar"?"مكتبة وقاعة التعلّم في المسجد":"Sunlit modern mosque library and learning room"} />
+              <span className="visit-highlight-num">03</span>
+            </div>
+            <div className="visit-highlight-body">
+              <h3>{lang==="ar"?"المدرسة والتعلّم":"School & Learning"}</h3>
+              <p>{lang==="ar"?"برامج تعليمية ودروس منظمة لجميع الأعمار.":"Published classes and educational programs for the community."}</p>
+            </div>
+          </a>
         </section>
 
         <section className="visit-schedule" id="prayers" aria-labelledby="prayer-heading">

@@ -1,8 +1,8 @@
 import React from "react";
-import {Text,View} from "react-native";
+import {Image,Text,View} from "react-native";
 import {router} from "expo-router";
 import {Action,Card,Feedback,Head,PressRow,Shell} from "../../src/ui";
-import {S} from "../../src/theme";
+import {G,S,webGlass} from "../../src/theme";
 import {useLanguage} from "../../src/i18n";
 import {useResource} from "../../src/useResource";
 import {useSession} from "../../src/session";
@@ -22,6 +22,9 @@ export default function School(){
  const catalog=useResource<Public>(allowed?"public/programs":null);
  const privateData=useResource<Private>(allowed&&user?.isVerified?"students":null);
  return <Shell><Head eyebrow={t("school.eyebrow")} title={t("school.title")} subtitle={t("school.subtitle")}/>
+ <View style={{borderRadius:26,overflow:"hidden",borderWidth:1,borderColor:G.borderBright,...(webGlass(20) as object)}}>
+  <Image source={{uri:"/images/library-school.png"}} accessibilityLabel="Twilight mosque library and learning room" style={{width:"100%",height:146}} resizeMode="cover"/>
+ </View>
  {!allowed?<MemberScopeNotice scope={scope} loading={context.loading} error={context.error} refresh={context.refresh}/>:null}
  {allowed?<>
  {!user?<Card style={{gap:14}}><Text style={S.headline}>{t("school.family")}</Text><Text style={S.bodyText}>Sign in to view your own linked children, classes and teacher assignments.</Text><Action label={t("school.signin")} onPress={()=>router.push("/auth")}/></Card>:null}

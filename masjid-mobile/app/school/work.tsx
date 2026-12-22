@@ -83,7 +83,7 @@ export default function Work(){
  </Card>)}
  {result.data?.submissions?.filter(s=>s.studentId===result.data?.selfStudentId&&
   typeof s.body==="string"&&result.data?.assignments?.some(a=>a.id===s.assignmentId)).map(s=>
-  <Card key={s.id} style={{gap:8,backgroundColor:T.ice}}>
+  <Card key={s.id} style={{gap:8}}>
    <Text style={[S.label,{textAlign:align}]}>{t("schoolwork.originalWork")}</Text>
    <Text selectable style={[S.bodyText,{textAlign:align}]}>{s.body}</Text>
    <Text style={[S.muted,{textAlign:align}]}>{t("schoolwork.originalPrivate")}</Text>

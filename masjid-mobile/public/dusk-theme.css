@@ -1,0 +1,57 @@
+html, body {
+  background-color: #16467a;
+  color: #ffffff;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(145, 208, 255, 0.20) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 78%, rgba(232, 245, 255, 0.18) 0%, transparent 46%),
+    url("/images/dusk-bg.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 38, 72, 0.18) 0%, rgba(12, 42, 80, 0.26) 60%, rgba(8, 28, 56, 0.40) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* Prevent React Navigation web default light-gray wrapper from occluding the dusk wallpaper */
+#root div[style*="rgb(242, 242, 242)"] {
+  background-color: transparent !important;
+}
+
+/* Keep inner tablist transparent so the outer rounded dock owns the single glass blur layer */
+[role="tablist"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[role="tab"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[role="tab"]:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.72);
+  outline-offset: -4px;
+  border-radius: 22px;
+}
+
+::selection {
+  background: rgba(214, 236, 255, 0.48);
+  color: #0d2c54;
+}

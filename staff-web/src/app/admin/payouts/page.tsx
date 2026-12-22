@@ -123,7 +123,7 @@ export default function ProviderPayouts(){
   style:"currency",currency:currency.toUpperCase()
  }).format(v/100);
  return <><header className="masthead"><span className="brand">Provider payout register</span>
- <div className="actions"><a href="/admin/finance" className="secondary">Verified contributions</a>
+ <div className="actions"><a href="/admin/reconciliation" className="secondary">Settlement reconciliation</a><a href="/admin/finance" className="secondary">Verified contributions</a>
  <a href="/admin/refunds" className="secondary">Refund controls</a><a href="/admin/finance/manage" className="secondary">Budget & expenses</a></div></header>
  <main className="container"><div className="hero"><p className="eyebrow">TREASURY · PROVIDER EVIDENCE</p>
  <h1>Track what Stripe reports—not what we wish had settled.</h1>

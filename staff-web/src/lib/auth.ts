@@ -90,12 +90,150 @@ export async function requireMemberContext(req:NextRequest){
  return {user,org,homeId:home.id};
 }
 
-export async function startSession(userId: string): Promise<string> {
+export async function startSession(userId: string, options?: { mfaVerifiedAt?: Date | null; selectedOrganizationId?: string | null }): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   await db.authSession.create({
-    data: { userId, tokenHash: hash(token), expiresAt: new Date(Date.now() + DAYS * 86400000) },
+    data: {
+      userId,
+      tokenHash: hash(token),
+      expiresAt: new Date(Date.now() + DAYS * 86400000),
+      ...(options?.mfaVerifiedAt ? { mfaVerifiedAt: options.mfaVerifiedAt } : {}),
+      ...(options?.selectedOrganizationId ? { selectedOrganizationId: options.selectedOrganizationId } : {}),
+    },
   });
   return token;
+}
+const REFRESH_DAYS = 30;
+export async function startSessionWithRefresh(
+  userId: string,
+  options?: { mfaVerifiedAt?: Date | null; selectedOrganizationId?: string | null }
+): Promise<{ token: string; refreshToken: string; refreshExpiresAt: Date; sessionId: string }> {
+  const token = randomBytes(32).toString("base64url");
+  const refreshToken = randomBytes(36).toString("base64url");
+  const refreshExpiresAt = new Date(Date.now() + REFRESH_DAYS * 86400000);
+  const familyId = randomBytes(16).toString("base64url");
+  const session = await db.$transaction(async (tx) => {
+    const created = await tx.authSession.create({
+      data: {
+        userId,
+        tokenHash: hash(token),
+        expiresAt: new Date(Date.now() + DAYS * 86400000),
+        ...(options?.mfaVerifiedAt ? { mfaVerifiedAt: options.mfaVerifiedAt } : {}),
+        ...(options?.selectedOrganizationId ? { selectedOrganizationId: options.selectedOrganizationId } : {}),
+      },
+      select: { id: true },
+    });
+    await tx.refreshToken.create({
+      data: {
+        userId,
+        sessionId: created.id,
+        familyId,
+        tokenHash: hash(refreshToken),
+        expiresAt: refreshExpiresAt,
+      },
+    });
+    return created;
+  });
+  return { token, refreshToken, refreshExpiresAt, sessionId: session.id };
+}
+export async function rotateRefreshToken(rawToken: string) {
+  const now = new Date();
+  const outcome = await db.$transaction(async (tx) => {
+    const existing = await tx.refreshToken.findUnique({
+      where: { tokenHash: hash(rawToken) },
+      include: {
+        session: { select: { id: true, mfaVerifiedAt: true, selectedOrganizationId: true, revokedAt: true } },
+        user: { select: { id: true, email: true, firstName: true, lastName: true, role: true, status: true, verifiedAt: true, mfaEnabledAt: true } },
+      },
+    });
+    if (!existing || existing.user.status !== "active") {
+      return { ok: false as const, code: "REFRESH_INVALID" as const, message: "Refresh token is invalid." };
+    }
+    if (existing.consumedAt || existing.revokedAt) {
+      // Reuse of a consumed or revoked refresh token revokes the entire token family.
+      await tx.refreshToken.updateMany({
+        where: { familyId: existing.familyId, revokedAt: null },
+        data: { revokedAt: now, revokedReason: "reuse_detected" },
+      });
+      await tx.authSession.updateMany({
+        where: {
+          id: {
+            in: (
+              await tx.refreshToken.findMany({
+                where: { familyId: existing.familyId },
+                select: { sessionId: true },
+              })
+            ).map((r) => r.sessionId),
+          },
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+      await tx.auditEvent.create({
+        data: {
+          actorId: existing.userId,
+          action: "auth.refresh.reuse_detected",
+          entity: "RefreshToken",
+          entityId: existing.familyId,
+        },
+      });
+      return { ok: false as const, code: "REFRESH_REUSE_DETECTED" as const, message: "Session revoked due to token reuse. Please sign in again." };
+    }
+    if (existing.expiresAt <= now || existing.session.revokedAt) {
+      return { ok: false as const, code: "REFRESH_EXPIRED" as const, message: "Refresh token has expired. Please sign in again." };
+    }
+    const nextToken = randomBytes(32).toString("base64url");
+    const nextRefresh = randomBytes(36).toString("base64url");
+    const refreshExpiresAt = new Date(now.getTime() + REFRESH_DAYS * 86400000);
+    const consumed = await tx.refreshToken.updateMany({
+      where: { id: existing.id, consumedAt: null, revokedAt: null },
+      data: { consumedAt: now },
+    });
+    if (!consumed.count) {
+      return { ok: false as const, code: "REFRESH_REUSE_DETECTED" as const, message: "Session revoked due to concurrent token reuse." };
+    }
+    await tx.authSession.updateMany({
+      where: { id: existing.sessionId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+    const newSession = await tx.authSession.create({
+      data: {
+        userId: existing.userId,
+        tokenHash: hash(nextToken),
+        expiresAt: new Date(now.getTime() + DAYS * 86400000),
+        mfaVerifiedAt: existing.session.mfaVerifiedAt,
+        selectedOrganizationId: existing.session.selectedOrganizationId,
+      },
+      select: { id: true },
+    });
+    const nextRow = await tx.refreshToken.create({
+      data: {
+        userId: existing.userId,
+        sessionId: newSession.id,
+        familyId: existing.familyId,
+        parentId: existing.id,
+        tokenHash: hash(nextRefresh),
+        expiresAt: refreshExpiresAt,
+      },
+      select: { id: true },
+    });
+    await tx.refreshToken.update({
+      where: { id: existing.id },
+      data: { replacedById: nextRow.id },
+    });
+    return {
+      ok: true as const,
+      token: nextToken,
+      refreshToken: nextRefresh,
+      refreshExpiresAt,
+      user: existing.user,
+      mfaVerified: !!existing.user.mfaEnabledAt && !!existing.session.mfaVerifiedAt,
+    };
+  }, { isolationLevel: "Serializable" });
+  if (!outcome.ok) {
+    throw new HttpError(401, outcome.code, outcome.message);
+  }
+  return outcome;
 }
 export function setSessionCookie(response: NextResponse, token: string) {
   response.cookies.set(SESSION, token, {
@@ -106,7 +244,13 @@ export function clearSessionCookie(response: NextResponse) {
   response.cookies.set(SESSION, "", { httpOnly:true, secure:process.env.NODE_ENV === "production", sameSite:"strict",path:"/",maxAge:0 });
 }
 export async function revokeSession(token: string) {
-  await db.authSession.updateMany({ where:{tokenHash:hash(token)},data:{revokedAt:new Date()} });
+  const now = new Date();
+  const hashed = hash(token);
+  const existing = await db.authSession.findUnique({ where: { tokenHash: hashed }, select: { id: true } });
+  await db.authSession.updateMany({ where:{tokenHash:hashed},data:{revokedAt:now} });
+  if (existing) {
+    await db.refreshToken.updateMany({ where: { sessionId: existing.id, revokedAt: null }, data: { revokedAt: now, revokedReason: "logout" } });
+  }
 }
 export async function checkPassword(email: string, password: string) {
   const user = await db.user.findUnique({ where: { email: email.trim().toLowerCase() } });

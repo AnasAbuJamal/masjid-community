@@ -90,7 +90,7 @@ export default function Qibla(){
    <Text style={S.overline}>{t("qibla.bearing")}</Text>
    <View accessible accessibilityLabel={bearingLabel}
     accessibilityLiveRegion="polite" style={{alignItems:"center",gap:8}}>
-    <Text style={{fontSize:64,fontWeight:"800",color:T.deep,letterSpacing:-2,
+    <Text style={{fontSize:64,fontWeight:"800",color:"#FFFFFF",letterSpacing:-2,
      writingDirection:"ltr"}}>
      {result?Math.round(result.degrees)+"°":"—"}
     </Text>
@@ -104,7 +104,7 @@ export default function Qibla(){
    </Text>
   </Card>
   {error?<Card><Text accessibilityRole="alert"
-   style={{color:T.danger,textAlign:align}}>{error}</Text></Card>:null}
+   style={{color:"#FFD4C6",textAlign:align}}>{error}</Text></Card>:null}
   <Action label={t("qibla.useLocation")} icon="crosshairs-gps"
    loading={busy} onPress={()=>void determine()}/>
   <Card style={{gap:13}}>
@@ -113,7 +113,7 @@ export default function Qibla(){
    <View style={{gap:6}}>
     <Text style={[S.label,{textAlign:align}]}>{t("qibla.latitude")}</Text>
     <TextInput accessibilityLabel={t("qibla.latitude")}
-     placeholder="42.3601" placeholderTextColor={T.muted}
+     placeholder="42.3601" placeholderTextColor="rgba(255,255,255,0.58)"
      value={latitude} onChangeText={value=>resetForInput(value,"latitude")}
      maxLength={18} keyboardType="numbers-and-punctuation"
      autoCapitalize="none" autoCorrect={false}
@@ -122,7 +122,7 @@ export default function Qibla(){
    <View style={{gap:6}}>
     <Text style={[S.label,{textAlign:align}]}>{t("qibla.longitude")}</Text>
     <TextInput accessibilityLabel={t("qibla.longitude")}
-     placeholder="-71.0589" placeholderTextColor={T.muted}
+     placeholder="-71.0589" placeholderTextColor="rgba(255,255,255,0.58)"
      value={longitude} onChangeText={value=>resetForInput(value,"longitude")}
      maxLength={18} keyboardType="numbers-and-punctuation"
      autoCapitalize="none" autoCorrect={false}

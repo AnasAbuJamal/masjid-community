@@ -700,7 +700,7 @@ try{
   "original API pilot routes re-enable only after safe return to primary mosque");
  const entries=await db.auditEvent.findMany({where:{
   actorId:member.id,action:"membership.context.select",occurredAt:{gte:createdAt}
- }});
+ },orderBy:[{occurredAt:"asc"},{id:"asc"}]});
  assert.equal(entries.length,2,"each successful switch records a scoped audit");
  assert.deepEqual(entries.map(e=>e.entityId),[foreign.id,home.id]);
  console.log("Verified per-session mosque selection, tenant-owned published worship, venue/faith isolation, private dashboard, inbox/read, consent, active membership revocation, unsafe-workflow denial and privileged role isolation.");

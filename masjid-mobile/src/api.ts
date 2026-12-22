@@ -1,10 +1,14 @@
-import * as SecureStore from "expo-secure-store";
+import {Platform} from "react-native";
+import * as ExpoSecureStore from "expo-secure-store";
+import {selectCredentialStore} from "./storage";
 import {createCredentialAuthority} from "./credential-authority";
 import {createSessionExpiryGuard} from "./session-expiry";
 import {sessionHeaders} from "./session-headers";
 import {readBoundedCalendar} from "./calendar-stream";
 const tokenKey="masjid.session";
 const raw=(process.env.EXPO_PUBLIC_API_URL||"").replace(/\/+$/,"");
+const webFetchMode:Pick<RequestInit,"credentials">=Platform.OS==="web"?{credentials:"omit"}:{};
+const SecureStore=selectCredentialStore(ExpoSecureStore,"session");
 const authority=createCredentialAuthority(SecureStore,tokenKey);
 const expiry=createSessionExpiryGuard({version:authority.version,clear:authority.clear});
 export const onSessionExpired=expiry.subscribe;
@@ -27,7 +31,7 @@ export async function api<T>(path:string,options:RequestInit={}):Promise<T>{
  check(revision);
  const headers=sessionHeaders(options.headers,saved,!!options.body);
  const response=await fetch(raw+"/api/v1/"+path.replace(/^\/+/, ""),{
-  ...options,headers
+  ...webFetchMode,...options,headers
  });
  check(revision);
  if(expiry.expire({status:response.status,revision,authenticated:!!saved,path}))
@@ -46,7 +50,7 @@ export async function revokeCapturedBearer(saved:string|null):Promise<boolean>{
  if(!saved||!raw)return false;
  try{
   const response=await fetch(raw+"/api/v1/auth/logout",{
-   method:"POST",headers:{"Accept":"application/json",
+   method:"POST",...webFetchMode,headers:{"Accept":"application/json",
     "Content-Type":"application/json","Authorization":"Bearer "+saved},
    body:"{}"
   });
@@ -64,6 +68,7 @@ export async function apiCalendar(path:string):Promise<string>{
  check(revision);
  if(!saved)throw new Error("Sign in and verify membership to export this gathering.");
  const response=await fetch(raw+"/api/v1/"+path.replace(/^\/+/, ""),{
+  ...webFetchMode,
   headers:{"Accept":"text/calendar","Authorization":"Bearer "+saved}
  });
  check(revision);
